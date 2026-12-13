@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Burp Suite Simulyatori &amp; Web Xavfsizlik Laboratoriyasi</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon palette */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Semantic & Burp extensions (all contrast-verified >= 4.5:1) */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #9a5200;
+      --warning-container: #fff2e2;
+      --error-container: #fff1f1;
+      --burp-orange: #c2410c;
+      --burp-orange-hover: #9a3412;
+      --burp-orange-container: #ffedd5;
+      --burp-indicator: 2px solid var(--burp-orange);
+      --http-method: #0f62fe;
+      --http-header: #005d5d;
+      --http-value: #6929c4;
+      --terminal-bg: #161616;
+      --terminal-surface: #262626;
+      --terminal-fg: #f4f4f4;
+      --terminal-muted: #a8a8a8;
+      --terminal-green: #42be65;
+      --terminal-amber: #f1c21b;
+      --terminal-red: #ff8389;
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+      --headline-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: 0.9375rem;
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 100%;
+    }
+
+    /* Top workspace header */
+    .workspace-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: 0;
+    }
+    .brand-title strong {
+      font-weight: 600;
+      color: var(--burp-orange);
+    }
+
+    .brand-subtitle {
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .lab-progress-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .lab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: var(--rule);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .lab-pill:hover { background: var(--surface-container-high); }
+    .lab-pill.solved {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .lab-pill.active-lab {
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 20%);
+    }
+
+    .btn-burp {
+      background: var(--burp-orange);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .btn-burp:hover:not(:disabled) {
+      background: var(--burp-orange-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error), var(--on-surface) 20%);
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 0 var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    .btn-toggle-active {
+      background: var(--burp-orange);
+      color: var(--on-primary);
+      border-color: var(--burp-orange);
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      border: var(--rule);
+      background: var(--background);
+    }
+    .segmented-btn {
+      min-height: 34px;
+      padding: 0 var(--space-sm);
+      background: transparent;
+      border: none;
+      border-right: var(--rule);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      cursor: pointer;
+      color: var(--on-surface-variant);
+    }
+    .segmented-btn:last-child { border-right: none; }
+    .segmented-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Main Split Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 0;
+      border-bottom: var(--rule);
+      flex: 1;
+      min-height: 620px;
+    }
+    .workbench.mode-burp {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .workbench.mode-burp .lab-pane { display: none; }
+    .workbench.mode-lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .workbench.mode-lab .burp-pane { display: none; }
+
+    .burp-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: var(--rule);
+      background: var(--background);
+      min-width: 0;
+    }
+
+    .lab-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-container-low);
+      min-width: 0;
+    }
+
+    /* Burp Top Menu (10 tools) */
+    .burp-menubar {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+      padding: 0 var(--space-xs);
+    }
+    .burp-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .burp-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .burp-tab.active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--burp-indicator);
+      background: var(--background);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--rounded-full);
+      background: var(--burp-orange);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+    }
+
+    /* Sub-tabs inside Proxy / Intruder / Target */
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border-bottom: var(--rule);
+      padding: 0 var(--space-sm);
+    }
+    .sub-tab {
+      padding: 8px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .sub-tab:hover { color: var(--on-surface); }
+    .sub-tab.active {
+      color: var(--primary);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .burp-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .burp-panel.active {
+      display: flex;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-bottom: var(--rule);
+    }
+
+    /* Burp Editor & Response split */
+    .http-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      flex: 1;
+      min-height: 0;
+    }
+    .http-workspace.no-inspector {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dual-http-panes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 360px;
+      border-right: var(--rule);
+    }
+
+    .http-box {
+      display: flex;
+      flex-direction: column;
+      border-right: var(--rule);
+      min-width: 0;
+      min-height: 0;
+    }
+    .http-box:last-child { border-right: none; }
+
+    .http-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+
+    .http-box-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .mini-tabs {
+      display: inline-flex;
+      gap: 2px;
+    }
+    .mini-tab {
+      padding: 2px 8px;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+    }
+    .mini-tab.active {
+      background: var(--background);
+      border-color: var(--outline-variant);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .code-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 250px;
+      border: none;
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      background: var(--background);
+      color: var(--on-surface);
+      resize: vertical;
+    }
+
+    .code-viewer {
+      flex: 1;
+      min-height: 250px;
+      max-height: 440px;
+      overflow: auto;
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      background: var(--background);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    /* Syntax highlight tokens inside HTTP viewer */
+    .hl-method { color: var(--http-method); font-weight: 600; }
+    .hl-header { color: var(--http-header); font-weight: 600; }
+    .hl-value { color: var(--on-surface); }
+    .hl-status-2 { color: var(--positive); font-weight: 600; }
+    .hl-status-3 { color: var(--warning); font-weight: 600; }
+    .hl-status-4, .hl-status-5 { color: var(--error); font-weight: 600; }
+    .hl-json-key { color: var(--http-value); font-weight: 600; }
+    .hl-payload-mark { background: var(--burp-orange-container); color: var(--burp-orange); font-weight: 700; padding: 0 2px; }
+
+    /* Inspector panel (right side of Proxy / Repeater) */
+    .inspector-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-container-low);
+      overflow-y: auto;
+      max-height: 520px;
+    }
+    .inspector-head {
+      padding: var(--space-sm);
+      border-bottom: var(--rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--surface-container);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .inspector-section {
+      border-bottom: var(--rule);
+    }
+    .inspector-summary {
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-container-low);
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+    .inspector-summary:hover { background: var(--surface-container-high); }
+    .inspector-body {
+      padding: var(--space-xs) var(--space-sm) var(--space-sm);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kv-row {
+      display: grid;
+      grid-template-columns: 95px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+    .kv-key {
+      color: var(--http-header);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .kv-input {
+      background: var(--surface-container-low);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: 3px 6px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      width: 100%;
+    }
+
+    /* Dense Carbon Tables */
+    .table-wrap {
+      overflow: auto;
+      max-height: 260px;
+      border-bottom: var(--rule);
+      background: var(--background);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: var(--rule);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    table.data-table td {
+      padding: 6px 8px;
+      border-bottom: var(--rule);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.data-table tbody tr:hover {
+      background: var(--surface-container-high);
+      cursor: pointer;
+    }
+    table.data-table tbody tr.selected-row {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    table.data-table td.num, table.data-table th.num {
+      text-align: right;
+    }
+
+    .status-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+    }
+    .status-2xx { background: var(--positive-container); color: var(--positive); }
+    .status-3xx { background: var(--warning-container); color: var(--warning); }
+    .status-4xx, .status-5xx { background: var(--error-container); color: var(--error); }
+    .status-info { background: var(--primary-container); color: var(--on-primary-container); }
+
+    /* Repeater multi-tabs */
+    .repeater-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px var(--space-sm) 0;
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+      overflow-x: auto;
+    }
+    .rep-tab-btn {
+      padding: 5px 12px;
+      background: var(--surface-container-low);
+      border: var(--rule);
+      border-bottom: none;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+    }
+    .rep-tab-btn.active {
+      background: var(--background);
+      color: var(--burp-orange);
+      font-weight: 600;
+      border-top: 2px solid var(--burp-orange);
+    }
+
+    /* Dashboard / Target / Tools content grid */
+    .panel-pad {
+      padding: var(--space-md);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+    }
+    .kpi-tile.burp-accent {
+      border-bottom: var(--burp-indicator);
+    }
+    .kpi-val {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      color: var(--on-surface);
+      margin-top: 4px;
+    }
+
+    .layer-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    .site-tree-grid {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      flex: 1;
+      min-height: 440px;
+    }
+    .site-tree-sidebar {
+      border-right: var(--rule);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      overflow-y: auto;
+    }
+    .tree-node {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      background: transparent;
+      border: none;
+      border-left: 2px solid transparent;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+    .tree-node:hover { background: var(--surface-container-high); }
+    .tree-node.active {
+      background: var(--primary-container);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Right Pane: Vulnerable Web Lab Browser */
+    .lab-switcher-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border-bottom: var(--rule);
+    }
+
+    .url-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface-container-low);
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      min-height: 34px;
+    }
+    .url-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      padding: 4px;
+    }
+    .url-input:focus { outline: none; }
+
+    .lab-viewport {
+      flex: 1;
+      padding: var(--space-md);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      background: var(--background);
+    }
+
+    .lab-mission-banner {
+      background: var(--surface-container);
+      border-left: 3px solid var(--burp-orange);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lab-mission-banner.solved {
+      background: var(--positive-container);
+      border-left-color: var(--positive);
+    }
+
+    .lab-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: var(--space-sm);
+    }
+    .form-field label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .carbon-input, .carbon-select {
+      min-height: 40px;
+      background: var(--background);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      width: 100%;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+    }
+
+    .notice-bar {
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--primary);
+      background: var(--surface-container);
+      font-size: 0.875rem;
+    }
+    .notice-bar.error {
+      border-left-color: var(--error);
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+    .notice-bar.success {
+      border-left-color: var(--positive);
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .notice-bar.warning {
+      border-left-color: var(--warning);
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .product-tile {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Simulated XSS Alert Box inside Lab Browser */
+    .xss-sim-dialog {
+      border: 2px solid var(--error);
+      background: var(--background);
+      box-shadow: var(--shadow-2);
+      padding: var(--space-md);
+    }
+
+    /* Bottom Drawer: Kali Linux Terminal & Darslik */
+    .bottom-guide-panel {
+      background: var(--surface-container-low);
+      border-top: 2px solid var(--on-surface);
+    }
+    .bottom-guide-panel.collapsed .guide-body {
+      display: none;
+    }
+
+    .guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+      gap: var(--space-sm);
+    }
+
+    .guide-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-md);
+      padding: var(--space-md);
+    }
+
+    .terminal-box {
+      background: var(--terminal-bg);
+      color: var(--terminal-fg);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--on-surface);
+      min-height: 250px;
+      max-height: 340px;
+    }
+    .terminal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--terminal-surface);
+      border-bottom: 1px solid var(--outline);
+      font-size: 0.75rem;
+    }
+    .terminal-output {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .term-cmd { color: var(--terminal-green); font-weight: 600; }
+    .term-warn { color: var(--terminal-amber); }
+    .term-err { color: var(--terminal-red); }
+    .term-muted { color: var(--terminal-muted); }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-top: 1px solid var(--outline);
+      background: var(--terminal-surface);
+    }
+    .terminal-prompt {
+      color: var(--terminal-green);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--terminal-fg);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .terminal-input:focus { outline: none; }
+
+    .cmd-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: var(--space-sm);
+    }
+    .cmd-chip {
+      background: var(--background);
+      border: var(--rule);
+      padding: 4px 8px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .cmd-chip:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .footer-note {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-top: var(--rule);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container & Responsive rules */
+    @media (max-width: 1120px) {
+      .workbench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .burp-pane {
+        border-right: none;
+        border-bottom: 2px solid var(--outline);
+      }
+      .http-workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .inspector-panel {
+        border-top: var(--rule);
+        max-height: 260px;
+      }
+      .guide-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dual-http-panes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .http-box {
+        border-right: none;
+        border-bottom: var(--rule);
+      }
+      .site-tree-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .site-tree-sidebar {
+        border-right: none;
+        border-bottom: var(--rule);
+        max-height: 180px;
+      }
+      .workspace-header {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP WORKSPACE HEADER -->
+  <header class="workspace-header">
+    <div class="brand-group">
+      <h1 class="brand-title">Burp Suite <strong>Simulyatori</strong> &amp; Zaif Web Laboratoriya</h1>
+      <p class="brand-subtitle">Interaktiv pentest ish stoli — Proxy, Repeater, Intruder, Decoder va 4 ta amaliy laboratoriya</p>
+    </div>
+
+    <div class="header-controls">
+      <div class="lab-progress-strip" aria-label="Laboratoriyalar holati">
+        <span class="mono-label">Natija: <strong id="solved-counter">0 / 4</strong></span>
+        <button type="button" class="lab-pill active-lab" id="pill-lab-1" onclick="selectLab(1)">Lab 1</button>
+        <button type="button" class="lab-pill" id="pill-lab-2" onclick="selectLab(2)">Lab 2</button>
+        <button type="button" class="lab-pill" id="pill-lab-3" onclick="selectLab(3)">Lab 3</button>
+        <button type="button" class="lab-pill" id="pill-lab-4" onclick="selectLab(4)">Lab 4</button>
+      </div>
+
+      <div class="segmented-group" role="group" aria-label="Oyna ko'rinishi">
+        <button type="button" class="segmented-btn active" id="view-split" onclick="setLayoutMode('split')">Yonma-yon</button>
+        <button type="button" class="segmented-btn" id="view-burp" onclick="setLayoutMode('burp')">Burp</button>
+        <button type="button" class="segmented-btn" id="view-lab" onclick="setLayoutMode('lab')">Laboratoriya</button>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-guide" onclick="toggleGuidePanel()">
+        <i data-lucide="terminal" width="14" height="14" aria-hidden="true"></i>
+        <span>Kali Terminal &amp; Darslik</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-all" onclick="resetSimulator(this)">
+        <i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i>
+        <span>Tozalash</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT-SCREEN WORKBENCH -->
+  <main class="workbench" id="main-workbench">
+    <!-- LEFT PANE: BURP SUITE PROFESSIONAL SIMULATOR -->
+    <section class="burp-pane" aria-label="Burp Suite interfeysi">
+      <!-- Top 10 Burp Tabs -->
+      <nav class="burp-menubar" aria-label="Burp Suite vositalari">
+        <button type="button" class="burp-tab" data-burp-tab="dashboard" onclick="switchBurpTab('dashboard')">Dashboard</button>
+        <button type="button" class="burp-tab" data-burp-tab="target" onclick="switchBurpTab('target')">Target</button>
+        <button type="button" class="burp-tab active" data-burp-tab="proxy" onclick="switchBurpTab('proxy')">
+          Proxy <span class="badge-count" id="intercept-badge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="burp-tab" data-burp-tab="intruder" onclick="switchBurpTab('intruder')">Intruder</button>
+        <button type="button" class="burp-tab" data-burp-tab="repeater" onclick="switchBurpTab('repeater')">Repeater</button>
+        <button type="button" class="burp-tab" data-burp-tab="collaborator" onclick="switchBurpTab('collaborator')">Collaborator</button>
+        <button type="button" class="burp-tab" data-burp-tab="sequencer" onclick="switchBurpTab('sequencer')">Sequencer</button>
+        <button type="button" class="burp-tab" data-burp-tab="decoder" onclick="switchBurpTab('decoder')">Decoder</button>
+        <button type="button" class="burp-tab" data-burp-tab="comparer" onclick="switchBurpTab('comparer')">Comparer</button>
+        <button type="button" class="burp-tab" data-burp-tab="logger" onclick="switchBurpTab('logger')">Logger</button>
+      </nav>
+
+      <!-- 1. DASHBOARD -->
+      <div class="burp-panel" id="panel-dashboard">
+        <div class="panel-pad">
+          <div class="kpi-grid">
+            <div class="kpi-tile burp-accent">
+              <div class="mono-label">Jami so'rovlar</div>
+              <div class="kpi-val" id="dash-total-reqs">0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="mono-label">Aniqlangan muammolar</div>
+              <div class="kpi-val" id="dash-issues-count">0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="mono-label">Repeater urinishlari</div>
+              <div class="kpi-val" id="dash-rep-count">0</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="mono-label">Hal qilingan lablar</div>
+              <div class="kpi-val" id="dash-labs-solved">0 / 4</div>
+            </div>
+          </div>
+
+          <div class="layer-box">
+            <div class="mono-label" style="margin-bottom:var(--space-sm);">Vazifalar va Amaliy Laboratoriyalar</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:var(--space-sm);" id="dash-lab-cards"></div>
+          </div>
+
+          <div class="layer-box">
+            <div class="mono-label" style="margin-bottom:var(--space-sm);">Event Log (Tizim hodisalari)</div>
+            <div id="dash-event-log" style="font-family:var(--font-label);font-size:0.75rem;max-height:170px;overflow-y:auto;background:var(--background);border:var(--rule);padding:var(--space-sm);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TARGET -->
+      <div class="burp-panel" id="panel-target">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" id="target-sub-sitemap" onclick="switchTargetSub('sitemap')">Site map</button>
+          <button type="button" class="sub-tab" id="target-sub-issues" onclick="switchTargetSub('issues')">Issue definitions &amp; Scan</button>
+        </div>
+        <div class="site-tree-grid" id="target-sitemap-view">
+          <div class="site-tree-sidebar">
+            <div class="mono-label" style="margin-bottom:var(--space-xs);">Sayt daraxti (example.com)</div>
+            <div id="site-tree-nodes"></div>
+          </div>
+          <div class="panel-pad" id="target-node-details">
+            <p class="mono-label">Ma'lumot ko'rish uchun chapdan endpoint tanlang.</p>
+          </div>
+        </div>
+        <div class="panel-pad" id="target-issues-view" style="display:none;">
+          <div class="mono-label">Aniqlangan xavfsizlik muammolari (Issues)</div>
+          <div id="target-issues-list"></div>
+        </div>
+      </div>
+
+      <!-- 3. PROXY -->
+      <div class="burp-panel active" id="panel-proxy">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" data-proxy-sub="intercept" onclick="switchProxySub('intercept')">Intercept</button>
+          <button type="button" class="sub-tab" data-proxy-sub="history" onclick="switchProxySub('history')">HTTP history</button>
+          <button type="button" class="sub-tab" data-proxy-sub="settings" onclick="switchProxySub('settings')">Proxy settings</button>
+        </div>
+
+        <!-- Proxy -> Intercept -->
+        <div id="proxy-sub-intercept" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="toolbar-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-intercept-toggle" onclick="toggleIntercept()">
+              <i data-lucide="shield-off" width="14" height="14" aria-hidden="true"></i>
+              <span id="intercept-toggle-label">Intercept is off</span>
+            </button>
+            <button type="button" class="btn btn-burp btn-sm" id="btn-forward" onclick="forwardIntercepted()" disabled>Forward</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-drop" onclick="dropIntercepted()" disabled>Drop</button>
+            <span style="border-left:var(--rule);height:20px;"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-int-to-rep" onclick="sendInterceptToRepeater()" disabled>Send to Repeater</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-int-to-intr" onclick="sendInterceptToIntruder()" disabled>Send to Intruder</button>
+            <span class="mono-label" id="intercept-status-text" style="margin-left:auto;">Kuzatish rejimi faol emas</span>
+          </div>
+
+          <div class="http-workspace">
+            <div style="display:flex;flex-direction:column;min-height:360px;border-right:var(--rule);">
+              <div class="http-box-header">
+                <span class="http-box-title">Ushlangan HTTP So'rov (Tahrirlash mumkin)</span>
+                <span class="mono-label" id="intercept-target-label">Navbat bo'sh</span>
+              </div>
+              <textarea class="code-editor" id="intercept-editor" aria-label="Ushlangan HTTP so'rov muharriri" placeholder="Intercept yoqilganda laboratoriyadan yuborilgan so'rov shu yerda to'xtatiladi. So'rovni o'zgartirib Forward bosing yoki Repeater'ga yuboring."></textarea>
+            </div>
+            <aside class="inspector-panel" aria-label="Proxy Inspector">
+              <div class="inspector-head">
+                <span>Inspector</span>
+                <span class="mono-label">JONLI</span>
+              </div>
+              <div id="intercept-inspector-body" style="padding:var(--space-sm);font-size:0.75rem;color:var(--on-surface-variant);">
+                So'rov ushlanganda parametrlar, sarlavhalar va cookie-lar shu yerda ko'rinadi.
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Proxy -> HTTP History -->
+        <div id="proxy-sub-history" style="display:none;flex-direction:column;flex:1;min-height:0;">
+          <div class="toolbar-row">
+            <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:180px;">
+              <label for="history-filter" class="mono-label">Filter:</label>
+              <input type="text" id="history-filter" class="kv-input" style="max-width:260px;background:var(--background);" oninput="renderHttpHistory()" placeholder="URL, metod yoki status bo'yicha...">
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="hist-to-rep" onclick="sendSelectedHistoryTo('repeater')" disabled>Send to Repeater</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="hist-to-intr" onclick="sendSelectedHistoryTo('intruder')" disabled>Send to Intruder</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="hist-to-comp-a" onclick="sendSelectedHistoryTo('comparerA')" disabled>Comparer (A)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="hist-to-comp-b" onclick="sendSelectedHistoryTo('comparerB')" disabled>Comparer (B)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Host</th>
+                  <th>Method</th>
+                  <th>URL</th>
+                  <th>Params</th>
+                  <th>Status</th>
+                  <th class="num">Length</th>
+                  <th>MIME type</th>
+                  <th class="num">Vaqt</th>
+                </tr>
+              </thead>
+              <tbody id="http-history-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="http-workspace" style="flex:1;">
+            <div class="dual-http-panes">
+              <div class="http-box">
+                <div class="http-box-header">
+                  <span class="http-box-title">Request</span>
+                  <div class="mini-tabs">
+                    <button type="button" class="mini-tab active" onclick="setHistoryViewMode('req','pretty',this)">Pretty</button>
+                    <button type="button" class="mini-tab" onclick="setHistoryViewMode('req','raw',this)">Raw</button>
+                  </div>
+                </div>
+                <pre class="code-viewer" id="history-req-view">Jadvaldan biror qatorni tanlang.</pre>
+              </div>
+              <div class="http-box">
+                <div class="http-box-header">
+                  <span class="http-box-title">Response</span>
+                  <div class="mini-tabs">
+                    <button type="button" class="mini-tab active" onclick="setHistoryViewMode('res','pretty',this)">Pretty</button>
+                    <button type="button" class="mini-tab" onclick="setHistoryViewMode('res','raw',this)">Raw</button>
+                  </div>
+                </div>
+                <pre class="code-viewer" id="history-res-view">Javob shu yerda ko'rinadi.</pre>
+              </div>
+            </div>
+            <aside class="inspector-panel" aria-label="HTTP History Inspector">
+              <div class="inspector-head"><span>Inspector</span></div>
+              <div id="history-inspector-body" style="padding:var(--space-sm);font-size:0.75rem;color:var(--on-surface-variant);">
+                Qator tanlanganda batafsil sarlavha va parametrlar chiqadi.
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Proxy -> Settings -->
+        <div id="proxy-sub-settings" style="display:none;" class="panel-pad">
+          <div class="layer-box">
+            <div class="mono-label" style="margin-bottom:var(--space-sm);">Proxy Listeners (Tinglovchi portlar)</div>
+            <table class="data-table">
+              <thead>
+                <tr><th>Faol</th><th>Interface</th><th>Port</th><th>Yo'naltirish</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="status-chip status-2xx">ON</span></td><td>127.0.0.1</td><td>8080</td><td>example.com:443 (TLS/HTTPS)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice-bar">
+            <strong>Eslatma:</strong> Ushbu simulyatorda o'ng tarafdagi Web Laboratoriyadan chiqadigan barcha so'rovlar avtomatik ravishda <code>127.0.0.1:8080</code> proksisidan o'tadi. <strong>Intercept is on</strong> yoqilsa, so'rovlar to'xtatiladi.
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. INTRUDER -->
+      <div class="burp-panel" id="panel-intruder">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" data-intr-sub="positions" onclick="switchIntruderSub('positions')">Positions</button>
+          <button type="button" class="sub-tab" data-intr-sub="payloads" onclick="switchIntruderSub('payloads')">Payloads</button>
+          <button type="button" class="sub-tab" data-intr-sub="results" onclick="switchIntruderSub('results')">Attack results <span class="badge-count" id="intr-count-badge" style="display:none;">0</span></button>
+        </div>
+
+        <!-- Intruder -> Positions -->
+        <div id="intr-sub-positions" class="panel-pad">
+          <div class="toolbar-row" style="padding:0;background:transparent;border:none;">
+            <div>
+              <label for="intr-attack-type" class="mono-label">Attack type:</label>
+              <select id="intr-attack-type" class="kv-input" style="width:160px;background:var(--surface-container);">
+                <option value="sniper">Sniper (1 ta joy)</option>
+                <option value="battering">Battering ram</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="wrapSelectionWithMarker()">Add §</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearIntruderMarkers()">Clear §</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadIntruderPreset('lab1_user')">Lab 1: User Enum shabloni</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadIntruderPreset('lab3_idor')">Lab 3: IDOR shabloni</button>
+            <button type="button" class="btn btn-burp btn-sm" style="margin-left:auto;" onclick="startIntruderAttack()">
+              <i data-lucide="zap" width="14" height="14" aria-hidden="true"></i>
+              <span>Start attack</span>
+            </button>
+          </div>
+          <div class="form-field">
+            <label for="intr-template">Payload pozitsiyalari (<code>§qiymat§</code> belgilari orasidagi qism avtomatik almashtiriladi):</label>
+            <textarea id="intr-template" class="code-editor" style="border:var(--rule);min-height:240px;"></textarea>
+          </div>
+        </div>
+
+        <!-- Intruder -> Payloads -->
+        <div id="intr-sub-payloads" class="panel-pad" style="display:none;">
+          <div class="toolbar-row" style="padding:0;background:transparent;border:none;">
+            <span class="mono-label">Tayyor ro'yxatlar:</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadWordlist('usernames')">Foydalanuvchi nomlari (12)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadWordlist('passwords')">Parollar (10)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadWordlist('ids')">ID raqamlar (100–108)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadWordlist('sqli')">SQLi payloadlar (8)</button>
+            <button type="button" class="btn btn-burp btn-sm" style="margin-left:auto;" onclick="startIntruderAttack()">Start attack</button>
+          </div>
+          <div class="form-field">
+            <label for="intr-wordlist">Payloadlar ro'yxati (har bir qatorda bittadan):</label>
+            <textarea id="intr-wordlist" class="code-editor" style="border:var(--rule);min-height:240px;"></textarea>
+          </div>
+        </div>
+
+        <!-- Intruder -> Attack Results -->
+        <div id="intr-sub-results" style="display:none;flex-direction:column;flex:1;min-height:0;">
+          <div class="toolbar-row">
+            <span class="mono-label" id="intr-progress-label">Hujum boshlanmagan</span>
+            <button type="button" class="btn btn-burp btn-sm" onclick="startIntruderAttack()">Qayta hujum (Start attack)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="intr-to-rep" onclick="sendIntruderRowToRepeater()" disabled>Send to Repeater</button>
+            <span class="mono-label" style="margin-left:auto;">Saralash: ustun sarlavhasini bosing</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th onclick="sortIntruderBy('index')">Request</th>
+                  <th onclick="sortIntruderBy('payload')">Payload</th>
+                  <th onclick="sortIntruderBy('status')">Status</th>
+                  <th>Error</th>
+                  <th class="num" onclick="sortIntruderBy('length')">Length ↕</th>
+                  <th class="num" onclick="sortIntruderBy('time')">Response received (ms) ↕</th>
+                  <th>Tahlil</th>
+                </tr>
+              </thead>
+              <tbody id="intr-results-tbody"></tbody>
+            </table>
+          </div>
+          <div class="dual-http-panes" style="flex:1;min-height:200px;">
+            <div class="http-box">
+              <div class="http-box-header"><span class="http-box-title">Tanlangan hujum Request</span></div>
+              <pre class="code-viewer" id="intr-req-preview">Natija qatorini tanlang.</pre>
+            </div>
+            <div class="http-box">
+              <div class="http-box-header"><span class="http-box-title">Tanlangan hujum Response</span></div>
+              <pre class="code-viewer" id="intr-res-preview">Javob shu yerda ko'rinadi.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. REPEATER -->
+      <div class="burp-panel" id="panel-repeater">
+        <div class="repeater-tabs-bar" id="repeater-tabs-bar"></div>
+        <div class="toolbar-row">
+          <button type="button" class="btn btn-burp btn-sm" id="btn-repeater-send" onclick="sendRepeaterRequest()">
+            <i data-lucide="send" width="14" height="14" aria-hidden="true"></i>
+            <span>Send</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-rep-back" onclick="stepRepeaterHistory(-1)" disabled title="Oldingi so'rov">&lt;</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-rep-fwd" onclick="stepRepeaterHistory(1)" disabled title="Keyingi so'rov">&gt;</button>
+          <span class="mono-label" id="repeater-target-info">Target: https://example.com:443</span>
+          <button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="sendRepeaterToIntruder()">Send to Intruder</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="sendRepeaterToComparer('A')">Comp A</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="sendRepeaterToComparer('B')">Comp B</button>
+        </div>
+
+        <div class="http-workspace">
+          <div class="dual-http-panes">
+            <div class="http-box">
+              <div class="http-box-header">
+                <span class="http-box-title">Request</span>
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab active" onclick="setRepeaterReqMode('raw', this)">Raw (Tahrirlash)</button>
+                  <button type="button" class="mini-tab" onclick="setRepeaterReqMode('pretty', this)">Pretty</button>
+                </div>
+              </div>
+              <textarea class="code-editor" id="repeater-req-editor" aria-label="Repeater HTTP request muharriri" oninput="syncRepeaterFromEditor()"></textarea>
+              <pre class="code-viewer" id="repeater-req-pretty" style="display:none;"></pre>
+            </div>
+
+            <div class="http-box">
+              <div class="http-box-header">
+                <span class="http-box-title">Response <span id="repeater-res-meta" class="mono-label"></span></span>
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab active" onclick="setRepeaterResMode('pretty', this)">Pretty</button>
+                  <button type="button" class="mini-tab" onclick="setRepeaterResMode('raw', this)">Raw</button>
+                  <button type="button" class="mini-tab" onclick="setRepeaterResMode('render', this)">Render</button>
+                </div>
+              </div>
+              <pre class="code-viewer" id="repeater-res-viewer">So'rovni yuborish uchun to'q sariq "Send" tugmasini bosing.</pre>
+              <div id="repeater-res-render" style="display:none;flex:1;overflow:auto;padding:var(--space-sm);background:var(--surface-container-low);"></div>
+            </div>
+          </div>
+
+          <aside class="inspector-panel" aria-label="Repeater Inspector">
+            <div class="inspector-head">
+              <span>Inspector</span>
+              <span class="mono-label" id="rep-inspector-status">Tayyor</span>
+            </div>
+            <div id="repeater-inspector-body"></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 6. COLLABORATOR -->
+      <div class="burp-panel" id="panel-collaborator">
+        <div class="panel-pad">
+          <div class="layer-box">
+            <div class="mono-label">Burp Collaborator (Out-of-Band / OAST Simulyatori)</div>
+            <p style="margin:6px 0 var(--space-sm);font-size:0.875rem;">Tashqi serverga murojaat qiluvchi zaifliklarni (SSRF, Blind XXE, Blind SQLi) aniqlash uchun noyob domen yarating va Repeater'da sinab ko'ring.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:end;">
+              <div class="form-field" style="flex:1;min-width:220px;margin:0;">
+                <label for="collab-domain">Sizning Collaborator domeningiz:</label>
+                <input type="text" id="collab-domain" class="carbon-input" readonly value="c84k2m9.oast.example.com">
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="generateCollabDomain()">Yangi domen</button>
+              <button type="button" class="btn btn-burp" onclick="pollCollaborator()">Poll now (Tekshirish)</button>
+            </div>
+          </div>
+          <div class="layer-box">
+            <div class="mono-label" style="margin-bottom:var(--space-xs);">Qabul qilingan DNS / HTTP o'zaro ta'sirlar</div>
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Turi</th><th>Vaqt</th><th>Manba IP</th><th>Tafsilot</th></tr></thead>
+              <tbody id="collab-tbody">
+                <tr><td colspan="5" style="text-align:center;color:var(--on-surface-variant);">Hozircha o'zaro ta'sir yo'q. Repeater'da ?url=https://... bilan so'rov yuboring.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. SEQUENCER -->
+      <div class="burp-panel" id="panel-sequencer">
+        <div class="panel-pad">
+          <div class="layer-box">
+            <div class="mono-label">Burp Sequencer — Sessiya Tokeni Entropiya Tahlili</div>
+            <p style="margin:6px 0 var(--space-sm);font-size:0.875rem;">Cookie yoki buyurtma tokenlarining tasodifiylik darajasini (bit entropiyasi) o'lchaydi.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:end;">
+              <div class="form-field" style="flex:1;min-width:220px;margin:0;">
+                <label for="seq-source">Token manbaini tanlang:</label>
+                <select id="seq-source" class="carbon-select">
+                  <option value="weak">Lab zaif tokeni (session_id=USER104_001)</option>
+                  <option value="strong">Kuchli CSPRNG tokeni (256-bit hex)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="runSequencerAnalysis()">Start live capture (24 ta token)</button>
+            </div>
+          </div>
+          <div class="layer-box" id="seq-results-box">
+            <div class="mono-label">Tahlil natijasi</div>
+            <p style="color:var(--on-surface-variant);margin:var(--space-xs) 0 0;">Tahlilni boshlash uchun yuqoridagi tugmani bosing.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. DECODER -->
+      <div class="burp-panel" id="panel-decoder">
+        <div class="panel-pad">
+          <div class="form-field">
+            <label for="decoder-input">Kirish matni (Plaintext / Shifrlangan / Kodlangan):</label>
+            <textarea id="decoder-input" class="code-editor" style="border:var(--rule);min-height:110px;" placeholder="Masalan: YWRtaW46cGFzc3dvcmQ= yoki %3Cscript%3Exss(1)%3C%2Fscript%3E"></textarea>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('encode','url')">Encode URL</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('decode','url')">Decode URL</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('encode','base64')">Encode Base64</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('decode','base64')">Decode Base64</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('encode','html')">Encode HTML</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('decode','html')">Decode HTML</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('encode','hex')">Encode Hex</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runDecoder('decode','hex')">Decode Hex</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="runDecoder('hash','sha256')">SHA-256 Hash</button>
+            <button type="button" class="btn btn-burp btn-sm" onclick="runDecoder('smart','auto')">Smart Decode</button>
+          </div>
+          <div class="form-field">
+            <label for="decoder-output">Natija:</label>
+            <textarea id="decoder-output" class="code-editor" style="border:var(--rule);min-height:110px;background:var(--surface-container-low);" readonly></textarea>
+          </div>
+          <div id="decoder-msg" class="mono-label"></div>
+        </div>
+      </div>
+
+      <!-- 9. COMPARER -->
+      <div class="burp-panel" id="panel-comparer">
+        <div class="panel-pad">
+          <div class="toolbar-row" style="padding:0;background:transparent;border:none;">
+            <span class="mono-label">Ikkita HTTP javobni solishtirish:</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="runComparer('words')">Words bo'yicha solishtirish</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadComparerSample()">Namuna yuklash (Lab 1 farqi)</button>
+          </div>
+          <div class="dual-http-panes" style="border:var(--rule);min-height:170px;">
+            <div class="http-box">
+              <div class="http-box-header"><span class="http-box-title">Item A</span></div>
+              <textarea id="comp-a" class="code-editor" style="min-height:140px;" placeholder="HTTP History yoki Repeater'dan 'Comp A' tugmasi bilan yuboring..."></textarea>
+            </div>
+            <div class="http-box">
+              <div class="http-box-header"><span class="http-box-title">Item B</span></div>
+              <textarea id="comp-b" class="code-editor" style="min-height:140px;" placeholder="HTTP History yoki Repeater'dan 'Comp B' tugmasi bilan yuboring..."></textarea>
+            </div>
+          </div>
+          <div class="layer-box">
+            <div class="mono-label" style="margin-bottom:var(--space-xs);">Farqlar (Diff natijasi):</div>
+            <div id="comparer-diff-out" style="font-family:var(--font-label);font-size:0.75rem;max-height:180px;overflow-y:auto;background:var(--background);border:var(--rule);padding:var(--space-sm);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. LOGGER -->
+      <div class="burp-panel" id="panel-logger">
+        <div class="toolbar-row">
+          <span class="mono-label">Barcha vositalar logi (Proxy, Repeater, Intruder, Terminal)</span>
+          <select id="logger-tool-filter" class="kv-input" style="width:140px;background:var(--background);" onchange="renderLogger()">
+            <option value="ALL">Barchasi</option>
+            <option value="Proxy">Proxy</option>
+            <option value="Repeater">Repeater</option>
+            <option value="Intruder">Intruder</option>
+            <option value="Terminal">Terminal (curl)</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:none;flex:1;">
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Vosita</th><th>Method</th><th>URL</th><th>Status</th><th class="num">Length</th><th class="num">Vaqt (ms)</th></tr>
+            </thead>
+            <tbody id="logger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: VULNERABLE WEB LAB (PORTSWIGGER ACADEMY + OWASP JUICE SHOP STYLE) -->
+    <section class="lab-pane" aria-label="Zaif Web Laboratoriya">
+      <div class="lab-switcher-bar">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <label for="lab-selector" class="mono-label">Laboratoriya:</label>
+          <select id="lab-selector" class="kv-input" style="width:auto;min-width:230px;background:var(--background);font-weight:600;" onchange="selectLab(Number(this.value))">
+            <option value="1">Lab 1: Username Enumeration (Timing &amp; Length)</option>
+            <option value="2">Lab 2: SQL Injection Login Bypass</option>
+            <option value="3">Lab 3: IDOR / BOLA (Buyurtmalar &amp; API)</option>
+            <option value="4">Lab 4: Reflected XSS (Qidiruv tizimi)</option>
+          </select>
+        </div>
+        <span class="status-chip status-info" id="lab-session-chip">Sessiya: Mehmon</span>
+      </div>
+
+      <!-- Simulated Browser URL Bar -->
+      <div class="browser-bar">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="reloadCurrentLab()" title="Sahifani yangilash">
+          <i data-lucide="refresh-cw" width="13" height="13" aria-hidden="true"></i>
+        </button>
+        <div class="url-input-wrap">
+          <i data-lucide="lock" width="13" height="13" aria-hidden="true" style="color:var(--positive);margin-right:6px;"></i>
+          <input type="text" id="lab-url-bar" class="url-input" aria-label="Laboratoriya manzil satri" value="https://example.com/login" onkeydown="if(event.key==='Enter') navigateLabUrl()">
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="navigateLabUrl()">O'tish</button>
+      </div>
+
+      <!-- Lab Body -->
+      <div class="lab-viewport" id="lab-viewport"></div>
+    </section>
+  </main>
+
+  <!-- BOTTOM DRAWER: KALI LINUX TERMINAL & DARSLIK -->
+  <section class="bottom-guide-panel" id="guide-panel" aria-label="Kali Linux Terminal va Xavfsizlik Darsligi">
+    <div class="guide-header">
+      <div style="display:flex;align-items:center;gap:var(--space-sm);">
+        <span class="mono-label" style="color:var(--on-surface);font-weight:600;" id="guide-lab-title">Lab 1 Qo'llanmasi &amp; Kali Linux Terminal</span>
+        <div class="segmented-group">
+          <button type="button" class="segmented-btn active" id="gtab-walk" onclick="switchGuideTab('walk')">Qadam-baqadam</button>
+          <button type="button" class="segmented-btn" id="gtab-remed" onclick="switchGuideTab('remed')">Zaiflik va Himoya</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGuidePanel()" id="btn-collapse-guide">Yig'ish / Ochish</button>
+    </div>
+
+    <div class="guide-body">
+      <div id="guide-text-pane" class="layer-box" style="margin:0;background:var(--background);"></div>
+
+      <div class="terminal-box">
+        <div class="terminal-topbar">
+          <span>kali@pentest-lab: ~ (bash)</span>
+          <span class="term-muted">Burp Proxy: 127.0.0.1:8080</span>
+        </div>
+        <div style="padding:6px 10px;background:var(--terminal-surface);border-bottom:1px solid var(--outline);">
+          <div class="cmd-chip-row" id="kali-preset-chips"></div>
+        </div>
+        <div class="terminal-output" id="kali-output"></div>
+        <div class="terminal-input-row">
+          <span class="terminal-prompt">kali@lab:~$</span>
+          <input type="text" id="kali-input" class="terminal-input" aria-label="Kali Linux buyruq satri" placeholder="Buyruq kiriting (masalan: help, curl, ffuf, hydra)..." onkeydown="if(event.key==='Enter') runKaliCommand()">
+          <button type="button" class="btn btn-primary btn-sm" onclick="runKaliCommand()">Bajarish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-note">
+    <span>Ta'limiy xavfsizlik simulyatori — Barcha hujumlar izolyatsiya qilingan brauzer muhitida bajariladi.</span>
+    <span>Manba asoslari: PortSwigger Burp Suite hujjatlari, Web Security Academy va OWASP Juice Shop metodologiyasi.</span>
+  </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+// =========================================================================
+// 1. GLOBAL STATE & SIMULATED DATABASE (Backtick literals everywhere)
+// =========================================================================
+const SIM_DB = {
+  users: [
+    { id: 101, username: `admin`, password: `S3cur3!Admin#2026`, role: `administrator`, email: `admin@example.com`, secretNote: `FLAG{SQLI_ADMIN_MASTER_KEY_991}` },
+    { id: 102, username: `carlos`, password: `cyber2026`, role: `customer`, email: `carlos@example.com`, secretNote: `VIP-Kupon: CARLOS50` },
+    { id: 103, username: `aziza`, password: `qwerty123`, role: `customer`, email: `aziza@example.com`, secretNote: `Yetkazib berish: Toshkent, Chilonzor 12` },
+    { id: 104, username: `jasur`, password: `jasur2026`, role: `customer`, email: `jasur@example.com`, secretNote: `Joriy foydalanuvchi profili` },
+    { id: 105, username: `b_kimminich`, password: `juiceshop`, role: `developer`, email: `bjoern@example.com`, secretNote: `Juice Shop muallifi demo hisobi` }
+  ],
+  orders: {
+    101: { orderId: 101, owner: `admin`, item: `Enterprise Yubikey Pro (10 dona)`, total: `$890`, status: `Yuborilgan`, secretToken: `FLAG{IDOR_BOLA_ADMIN_ORDER_101}` },
+    102: { orderId: 102, owner: `carlos`, item: `Wi-Fi Pineapple Audit Kit`, total: `$299`, status: `Jarayonda`, secretToken: `FLAG{IDOR_BOLA_CARLOS_102}` },
+    103: { orderId: 103, owner: `aziza`, item: `OWASP AppSec Qo'llanma to'plami`, total: `$65`, status: `Yetkazildi`, secretToken: `FLAG{IDOR_BOLA_AZIZA_103}` },
+    104: { orderId: 104, owner: `jasur`, item: `USB-C Hardware Security Token`, total: `$49`, status: `To'langan`, secretToken: `Shaxsiy buyurtmangiz (ID: 104)` }
+  },
+  products: [
+    { id: 1, name: `Olma Sharbati (Organik)`, price: `$4.50`, desc: `100% tabiiy siqilgan olma sharbati, 500ml.` },
+    { id: 2, name: `Banan Smuzi`, price: `$5.20`, desc: `Yangi banan va suli suti asosida.` },
+    { id: 3, name: `Qulupnay Limonad (ID: 3)`, price: `$3.90`, desc: `Juice Shop klassik ichimligi — /products/3 endpointi.` }
+  ]
+};
+
+const WORDLISTS = {
+  usernames: [`guest`, `test`, `root`, `support`, `carlos`, `manager`, `dilshod`, `aziza`, `operator`, `b_kimminich`, `audit`, `webmaster`],
+  passwords: [`123456`, `password`, `admin123`, `qwerty123`, `letmein`, `cyber2026`, `juiceshop`, `welcome1`, `p@ssw0rd`, `2026test`],
+  ids: [`100`, `101`, `102`, `103`, `104`, `105`, `106`, `107`, `108`],
+  sqli: [`admin`, `admin'`, `' OR 1=1--`, `admin'--`, `' OR '1'='1`, `' UNION SELECT 1,2--`, `admin' #`, `1234`]
+};
+
+const LAB_GUIDES = {
+  1: {
+    title: `Lab 1: Username Enumeration (Response Length & Timing)`,
+    walkthrough: `
+      <h4 style="margin:0 0 6px;">Vazifa maqsadi</h4>
+      <p style="margin:0 0 8px;">Login formasida mavjud foydalanuvchi nomini (<code>carlos</code>, <code>aziza</code> yoki <code>b_kimminich</code>) javob uzunligi va kechikish vaqti (ms) orqali aniqlab, parolini toping.</p>
+      <ol style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li><strong>Proxy &rarr; Intercept is on</strong> yoqing va o'ngdagi Lab 1 formasidan tasodifiy login (masalan <code>test / 123</code>) yuboring.</li>
+        <li>Ushlangan so'rovni <strong>Send to Intruder</strong> tugmasi bilan Intruder'ga yuboring (so'ng Intercept'ni o'chirib <strong>Forward</strong> qiling).</li>
+        <li><strong>Intruder &rarr; Positions</strong>da <code>username=§test§</code> ni belgilang, <strong>Payloads</strong>da <em>Foydalanuvchi nomlari</em> ro'yxatini yuklang va <strong>Start attack</strong> bosing.</li>
+        <li><strong>Attack results</strong> jadvalida <code>Length</code> (2421) va <code>Response received</code> (~300ms) baland bo'lgan qatorni toping — bu mavjud foydalanuvchi!</li>
+        <li>Endi <code>password=§123§</code> bilan <em>Parollar</em> ro'yxatini sinab kiring.</li>
+      </ol>`,
+    remediation: `
+      <h4 style="margin:0 0 6px;">Zaiflik sababi va himoyalanish</h4>
+      <p style="margin:0 0 8px;">Backend foydalanuvchi topilgandagina og'ir parol xeshlashni (PBKDF2/bcrypt) bajaradi va xato matnida ortiqcha bo'sh joy/bayt farqi qoldiradi.</p>
+      <ul style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li><strong>Constant-time tekshiruv:</strong> Foydalanuvchi topilmasa ham soxta (dummy) hash tekshiruvini bajaring.</li>
+        <li><strong>Bir xil xabar:</strong> Barcha holatlarda aynan bir xil HTTP status va matn qaytaring.</li>
+        <li><strong>Rate Limiting &amp; Lockout:</strong> Ko'p marta xato urinishlarni cheklang (CAPTCHA / 429 Too Many Requests).</li>
+      </ul>`,
+    commands: [
+      { label: `ffuf (User Enum)`, cmd: `ffuf -u https://example.com/login -X POST -d "username=FUZZ&password=123" -w users.txt -x 127.0.0.1:8080` },
+      { label: `hydra (Brute-force)`, cmd: `hydra -l carlos -P passwords.txt example.com https-post-form "/login:username=^USER^&password=^PASS^:Noto'g'ri"` },
+      { label: `curl (Proxy orqali)`, cmd: `curl -i -x 127.0.0.1:8080 -d "username=carlos&password=cyber2026" https://example.com/login` }
+    ]
+  },
+  2: {
+    title: `Lab 2: SQL Injection Login Bypass`,
+    walkthrough: `
+      <h4 style="margin:0 0 6px;">Vazifa maqsadi</h4>
+      <p style="margin:0 0 8px;">Administrator portaliga parolni bilmasdan SQL Injection orqali kiring.</p>
+      <ol style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li>O'ngdagi <strong>Admin Portal</strong> formasida foydalanuvchi nomiga <code>admin'</code> yozib yuboring — Proxy HTTP History yoki labda <code>500 Internal Server Error</code> (SQL sintaksis xatosi) chiqishini ko'ring.</li>
+        <li>So'rovni <strong>Repeater</strong>ga yuboring (yoki Intercept yoqib tahrirlang).</li>
+        <li><code>username</code> parametrini <code>admin' OR 1=1--</code> (URL-kodlangan yoki oddiy) ko'rinishiga o'zgartiring va to'q sariq <strong>Send</strong> tugmasini bosing.</li>
+        <li>Javobda <code>200 OK</code> va <code>Administrator</code> sessiyasi beriladi!</li>
+      </ol>`,
+    remediation: `
+      <h4 style="margin:0 0 6px;">Zaiflik sababi va himoyalanish</h4>
+      <p style="margin:0 0 8px;">Foydalanuvchi kiritgan satr to'g'ridan-to'g'ri SQL so'roviga birlashtirilgan: <code>SELECT * FROM users WHERE username = '$u'</code>.</p>
+      <ul style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li><strong>Parameterized Queries (Prepared Statements):</strong> <code>SELECT * FROM users WHERE username = ?</code> usulidan foydalaning.</li>
+        <li><strong>ORM vositalari:</strong> Ma'lumotlar bazasi bilan ishlashda parametrli ORM metodlarini qo'llang.</li>
+        <li><strong>Xatolarni yashirish:</strong> Foydalanuvchiga hech qachon DB stack trace yoki SQL xatosini ko'rsatmang.</li>
+      </ul>`,
+    commands: [
+      { label: `curl (SQLi xato testi)`, cmd: `curl -i -x 127.0.0.1:8080 -d "username=admin'&password=x" https://example.com/admin-login` },
+      { label: `curl (SQLi Bypass)`, cmd: `curl -i -x 127.0.0.1:8080 -d "username=admin' OR 1=1--&password=x" https://example.com/admin-login` },
+      { label: `nc (Raw HTTP)`, cmd: `printf "POST /admin-login HTTP/1.1\\r\\nHost: example.com\\r\\n\\r\\nusername=admin'--" | nc example.com 443` }
+    ]
+  },
+  3: {
+    title: `Lab 3: IDOR / BOLA — Boshqa mijoz buyurtmalari va API`,
+    walkthrough: `
+      <h4 style="margin:0 0 6px;">Vazifa maqsadi</h4>
+      <p style="margin:0 0 8px;"><code>jasur</code> (ID: 104) hisobidan foydalanib, boshqa foydalanuvchining (<code>101</code>, <code>102</code>) buyurtmasini yoki <code>/api/Users</code> ma'lumotlarini qo'lga kiriting.</p>
+      <ol style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li>O'ngdagi do'konda <strong>"Mening buyurtmam (#104)"</strong> yoki <strong>"/products/3"</strong> tugmasini bosing.</li>
+        <li><strong>Proxy &rarr; HTTP history</strong>ga o'tib, <code>GET /api/orders/104</code> so'rovini tanlang va <strong>Send to Repeater</strong> bosing.</li>
+        <li><strong>Repeater</strong>da URL qismini <code>/api/orders/101</code> (yoki <code>/api/Users</code>) ga o'zgartiring va <strong>Send</strong> bosing.</li>
+        <li>Shuningdek <strong>Intruder</strong>da <code>/api/orders/§104§</code> orqali 100–108 ID larni skaner qilib ko'rishingiz mumkin!</li>
+      </ol>`,
+    remediation: `
+      <h4 style="margin:0 0 6px;">Zaiflik sababi va himoyalanish (OWASP API1:2023)</h4>
+      <p style="margin:0 0 8px;">Server foydalanuvchi tizimga kirganini tekshiradi, lekin so'ralayotgan <code>orderId</code> aynan shu foydalanuvchiga tegishli ekanini tekshirmaydi.</p>
+      <ul style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li><strong>Object-level Authorization:</strong> SQL so'rovda <code>WHERE order_id = ? AND user_id = ?</code> shartini majburiy qo'ying.</li>
+        <li><strong>UUID v4 ishlatish:</strong> Ketma-ket sonlar (101, 102, 103) o'rniga taxmin qilib bo'lmaydigan UUID ishlating.</li>
+      </ul>`,
+    commands: [
+      { label: `curl (IDOR 101)`, cmd: `curl -s -x 127.0.0.1:8080 https://example.com/api/orders/101` },
+      { label: `curl (/api/Users)`, cmd: `curl -s -x 127.0.0.1:8080 https://example.com/api/Users` },
+      { label: `ffuf (ID Fuzzing)`, cmd: `ffuf -u https://example.com/api/orders/FUZZ -w ids.txt -x 127.0.0.1:8080` }
+    ]
+  },
+  4: {
+    title: `Lab 4: Reflected XSS Qidiruv Tizimida`,
+    walkthrough: `
+      <h4 style="margin:0 0 6px;">Vazifa maqsadi</h4>
+      <p style="margin:0 0 8px;">Qidiruv maydonidagi Reflected XSS zaifligi orqali brauzerda JavaScript kodini (masalan <code>&lt;script&gt;console.log(1)&lt;/script&gt;</code>) ishga tushiring.</p>
+      <ol style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li>Qidiruv satriga <code>olma</code> yozib qidiring va <strong>Proxy &rarr; HTTP history</strong>da <code>GET /search?q=olma</code> so'rovini tekshiring.</li>
+        <li>So'rovni <strong>Repeater</strong>ga yuboring. Inspector yoki raw editor orqali <code>q</code> parametrini <code>&lt;script&gt;console.log(1)&lt;/script&gt;</code> ga almashtiring va <strong>Send</strong> bosing.</li>
+        <li>Repeater javobida <strong>Render</strong> tabini bosing yoki to'g'ridan-to'g'ri Lab qidiruv satrida <code>&lt;svg onload=console.log(1)&gt;</code> payloadini yuboring!</li>
+      </ol>`,
+    remediation: `
+      <h4 style="margin:0 0 6px;">Zaiflik sababi va himoyalanish</h4>
+      <p style="margin:0 0 8px;">URL parametri <code>q</code> HTML hujjatiga <code>&lt;</code>, <code>&gt;</code>, <code>"</code> belgilarini ekranlamasdan (escaping) joylashtirilmoqda.</p>
+      <ul style="margin:0;padding-left:18px;font-size:0.875rem;">
+        <li><strong>Context-aware Output Encoding:</strong> HTML ichida <code>&amp;lt;</code>, <code>&amp;gt;</code>, <code>&amp;quot;</code> ga aylantiring (<code>textContent</code> ishlating, <code>innerHTML</code> emas).</li>
+        <li><strong>Content-Security-Policy (CSP):</strong> Inline skriptlarni bloklovchi CSP sarlavhasini yoqing.</li>
+      </ul>`,
+    commands: [
+      { label: `curl (XSS testi)`, cmd: `curl -i -x 127.0.0.1:8080 "https://example.com/search?q=<` + `script>console.log(1)<` + `/script>"` },
+      { label: `curl (SVG onload)`, cmd: `curl -i -x 127.0.0.1:8080 "https://example.com/search?q=<svg onload=console.log(1)>"` }
+    ]
+  }
+};
+
+// Mutable App State
+let appState = {
+  activeLab: 1,
+  solvedLabs: [],
+  layoutMode: `split`,
+  activeBurpTab: `proxy`,
+  proxySub: `intercept`,
+  targetSub: `sitemap`,
+  intruderSub: `positions`,
+  guideOpen: true,
+  guideTab: `walk`,
+  interceptOn: false,
+  pendingIntercept: null,
+  httpHistory: [],
+  selectedHistoryId: null,
+  historyReqMode: `pretty`,
+  historyResMode: `pretty`,
+  repeaterTabs: [
+    {
+      id: 1,
+      title: `1`,
+      rawReq: `GET /products/3 HTTP/2\nHost: example.com\nCookie: session=jasur_104_xyz\nUser-Agent: Mozilla/5.0 (BurpSim/2026)\nAccept: application/json, text/html\n\n`,
+      rawRes: ``,
+      resMeta: ``,
+      history: [],
+      histIdx: -1
+    }
+  ],
+  activeRepeaterTabId: 1,
+  repeaterReqMode: `raw`,
+  repeaterResMode: `pretty`,
+  intruderResults: [],
+  selectedIntruderIdx: null,
+  intruderSort: { key: `index`, dir: 1 },
+  issues: [],
+  eventLog: [],
+  collabInteractions: [],
+  collabDomain: `c84k2m9.oast.example.com`,
+  labSession: { user: `jasur`, userId: 104, role: `customer` },
+  lastLabResult: null,
+  discoveredPaths: [`/`, `/login`, `/products/3`],
+  selectedSitePath: `/products/3`,
+  nextReqId: 1
+};
+
+let intruderAttackRunning = false;
+
+// =========================================================================
+// 2. SAFE ESCAPING & HTTP PARSER HELPERS
+// =========================================================================
+function escapeHtml(str) {
+  return String(str || ``)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+function parseRawHttpRequest(rawText) {
+  const normalized = String(rawText || ``).replace(/\r\n/g, `\n`);
+  const splitIdx = normalized.indexOf(`\n\n`);
+  const headPart = splitIdx >= 0 ? normalized.slice(0, splitIdx) : normalized;
+  const bodyPart = splitIdx >= 0 ? normalized.slice(splitIdx + 2) : ``;
+  const lines = headPart.split(`\n`).filter(function(l, idx) { return idx === 0 || l.trim() !== ``; });
+  const reqLine = (lines[0] || `GET / HTTP/2`).trim().split(/\s+/);
+  const method = (reqLine[0] || `GET`).toUpperCase();
+  let fullPath = reqLine[1] || `/`;
+  if (fullPath.startsWith(`https://example.com`)) fullPath = fullPath.slice(`https://example.com`.length) || `/`;
+  const qIdx = fullPath.indexOf(`?`);
+  const path = qIdx >= 0 ? fullPath.slice(0, qIdx) : fullPath;
+  const queryString = qIdx >= 0 ? fullPath.slice(qIdx + 1) : ``;
+
+  const headers = {};
+  for (let i = 1; i < lines.length; i++) {
+    const colon = lines[i].indexOf(`:`);
+    if (colon > 0) {
+      const k = lines[i].slice(0, colon).trim();
+      const v = lines[i].slice(colon + 1).trim();
+      headers[k] = v;
+    }
+  }
+
+  const queryParams = {};
+  if (queryString) {
+    queryString.split(`&`).forEach(function(pair) {
+      if (!pair) return;
+      const eq = pair.indexOf(`=`);
+      if (eq >= 0) {
+        queryParams[decodeSafe(pair.slice(0, eq))] = decodeSafe(pair.slice(eq + 1));
+      } else {
+        queryParams[decodeSafe(pair)] = ``;
+      }
+    });
+  }
+
+  const bodyParams = {};
+  if (bodyPart && !bodyPart.trim().startsWith(`{`)) {
+    bodyPart.split(`&`).forEach(function(pair) {
+      if (!pair) return;
+      const eq = pair.indexOf(`=`);
+      if (eq >= 0) {
+        bodyParams[decodeSafe(pair.slice(0, eq))] = decodeSafe(pair.slice(eq + 1));
+      }
+    });
+  }
+
+  const cookies = {};
+  const cookieHeader = headers[`Cookie`] || headers[`cookie`] || ``;
+  if (cookieHeader) {
+    cookieHeader.split(`;`).forEach(function(c) {
+      const eq = c.indexOf(`=`);
+      if (eq > 0) cookies[c.slice(0, eq).trim()] = c.slice(eq + 1).trim();
+    });
+  }
+
+  return { method, fullPath, path, queryString, queryParams, headers, body: bodyPart, bodyParams, cookies, protocol: reqLine[2] || `HTTP/2` };
+}
+
+function decodeSafe(s) {
+  try {
+    return decodeURIComponent(String(s).replace(/\+/g, ` `));
+  } catch (e) {
+    return String(s);
+  }
+}
+
+function buildRawHttpRequest(parsed) {
+  const qEntries = Object.entries(parsed.queryParams || {});
+  const qs = qEntries.length
+    ? `?` + qEntries.map(function(kv) { return encodeURIComponent(kv[0]) + `=` + encodeURIComponent(kv[1]); }).join(`&`)
+    : ``;
+  const firstLine = `${parsed.method} ${parsed.path}${qs} ${parsed.protocol || `HTTP/2`}`;
+  const headerLines = Object.entries(parsed.headers || {}).map(function(kv) { return `${kv[0]}: ${kv[1]}`; });
+  let bodyStr = parsed.body || ``;
+  if (Object.keys(parsed.bodyParams || {}).length > 0 && !bodyStr.trim().startsWith(`{`)) {
+    bodyStr = Object.entries(parsed.bodyParams).map(function(kv) {
+      return `${kv[0]}=${kv[1]}`;
+    }).join(`&`);
+  }
+  return `${firstLine}\n${headerLines.join(`\n`)}\n\n${bodyStr}`;
+}
+
+function formatHttpHighlight(rawText) {
+  const safe = escapeHtml(rawText || ``);
+  const lines = safe.split(`\n`);
+  let inBody = false;
+  return lines.map(function(line, idx) {
+    if (!inBody && line === ``) {
+      inBody = true;
+      return ``;
+    }
+    if (idx === 0) {
+      if (line.startsWith(`HTTP/`)) {
+        const statusClass = line.includes(` 200`) ? `hl-status-2` : (line.includes(` 30`) ? `hl-status-3` : `hl-status-4`);
+        return `<span class="${statusClass}">${line}</span>`;
+      }
+      const parts = line.split(` `);
+      if (parts.length >= 2) {
+        return `<span class="hl-method">${parts[0]}</span> ${parts.slice(1).join(` `)}`;
+      }
+    }
+    if (!inBody) {
+      const colon = line.indexOf(`:`);
+      if (colon > 0) {
+        return `<span class="hl-header">${line.slice(0, colon + 1)}</span><span class="hl-value">${line.slice(colon + 1)}</span>`;
+      }
+    }
+    return line;
+  }).join(`\n`);
+}
+
+// =========================================================================
+// 3. SIMULATED BACKEND ENGINE (REALISTIC VULNERABLE SERVER)
+// =========================================================================
+function evaluateLabRequest(rawReqText, sourceTool) {
+  const req = parseRawHttpRequest(rawReqText);
+  const path = req.path;
+  let status = 200;
+  let statusText = `OK`;
+  let mime = `HTML`;
+  let resBody = ``;
+  let delayMs = 38 + Math.floor(Math.random() * 14);
+  let analysisNote = ``;
+  let extraHeaders = {
+    'Content-Type': `text/html; charset=utf-8`,
+    'Server': `nginx/1.24.0`,
+    'X-Frame-Options': `SAMEORIGIN`
+  };
+
+  // Track site map discovery
+  if (!appState.discoveredPaths.includes(path)) {
+    appState.discoveredPaths.push(path);
+  }
+
+  // Collaborator OAST detection inside any parameter or header
+  const fullBlob = rawReqText.toLowerCase();
+  if (fullBlob.includes(appState.collabDomain.toLowerCase()) || fullBlob.includes(`oast.example.com`)) {
+    appState.collabInteractions.unshift({
+      id: appState.collabInteractions.length + 1,
+      type: `DNS + HTTP`,
+      time: new Date().toLocaleTimeString(`uz-UZ`),
+      ip: `192.168.50.10`,
+      detail: `Tashqi SSRF/OAST murojaati (${req.method} ${path})`
+    });
+    logEvent(`Collaborator: OAST callback qayd etildi (${sourceTool})`);
+  }
+
+  // ROUTE 1: /login (Lab 1 - Username Enumeration via Response Length & Timing)
+  if (path === `/login` && req.method === `POST`) {
+    const uname = (req.bodyParams.username || req.queryParams.username || ``).trim();
+    const pass = (req.bodyParams.password || req.queryParams.password || ``).trim();
+    const userObj = SIM_DB.users.find(function(u) { return u.username === uname; });
+
+    if (userObj) {
+      // Simulates PBKDF2 hashing time (~305ms)
+      delayMs = 290 + Math.floor(Math.random() * 45);
+      if (userObj.password === pass) {
+        status = 200;
+        statusText = `OK`;
+        extraHeaders[`Set-Cookie`] = `session=${userObj.username}_${userObj.id}_auth; Path=/; HttpOnly`;
+        resBody = `<!DOCTYPE html><html><body><h2>Xush kelibsiz, ${escapeHtml(userObj.username)}!</h2><p>Siz muvaffaqiyatli tizimga kirdingiz. Rol: ${userObj.role}</p></body></html>`;
+        analysisNote = `KIRISH MUVAFFAQIYATLI! (${uname})`;
+        markLabSolved(1, `Lab 1 hal qilindi: "${uname}" hisobi topildi va muvaffaqiyatli kirildi!`);
+        appState.labSession = { user: userObj.username, userId: userObj.id, role: userObj.role };
+      } else {
+        status = 401;
+        statusText = `Unauthorized`;
+        // Subtle 29-byte difference in HTML response for valid username (classic enumeration)
+        resBody = `<!DOCTYPE html><html><body><div class="err">Noto'g'ri parol kiritildi. Qayta urinib ko'ring!</div></body></html>`;
+        analysisNote = `ANOMALIYA: Mavjud user (+vaqt, boshqa uzunlik)`;
+        recordIssue(`Username Enumeration (Timing & Length)`, `Medium`, path, `Mavjud foydalanuvchi (${uname}) uchun javob vaqti ${delayMs}ms va uzunligi farq qiladi.`);
+      }
+    } else {
+      delayMs = 36 + Math.floor(Math.random() * 14);
+      status = 401;
+      statusText = `Unauthorized`;
+      resBody = `<!DOCTYPE html><html><body><div class="err">Noto'g'ri login yoki parol.</div></body></html>`;
+      analysisNote = `Foydalanuvchi topilmadi`;
+    }
+  }
+  // ROUTE 2: /admin-login (Lab 2 - SQL Injection Login Bypass)
+  else if (path === `/admin-login` && req.method === `POST`) {
+    const uname = req.bodyParams.username || req.queryParams.username || ``;
+    const pass = req.bodyParams.password || req.queryParams.password || ``;
+    const lowerU = uname.toLowerCase();
+    const isSqliBypass = /('\s*or\s*1\s*=\s*1|'\s*or\s*'1'\s*=\s*'1|admin'\s*--|admin'\s*#|'\s*or\s*true)/.test(lowerU);
+    const hasSingleQuote = uname.includes(`'`) || pass.includes(`'`);
+
+    if (isSqliBypass) {
+      status = 200;
+      statusText = `OK`;
+      delayMs = 64;
+      extraHeaders[`Set-Cookie`] = `admin_session=root_991_sqli; Path=/`;
+      resBody = `<!DOCTYPE html><html><body><h2>Administrator Paneli</h2><p>SQL So'rov: SELECT * FROM users WHERE username = '${escapeHtml(uname)}' AND password = '...'</p><p><strong>Admin Maxfiy Kaliti:</strong> ${SIM_DB.users[0].secretNote}</p></body></html>`;
+      analysisNote = `SQLi LOGIN BYPASS MUVAFFAQIYATLI!`;
+      markLabSolved(2, `Lab 2 hal qilindi: SQL Injection orqali Administrator paneliga kirildi!`);
+      recordIssue(`SQL Injection (Authentication Bypass)`, `High`, path, `Payload: ${uname} orqali autentifikatsiya chetlab o'tildi.`);
+      appState.labSession = { user: `admin`, userId: 101, role: `administrator` };
+    } else if (hasSingleQuote) {
+      status = 500;
+      statusText = `Internal Server Error`;
+      delayMs = 28;
+      resBody = `SQLite/PostgreSQL Error: syntax error at or near "${escapeHtml(uname)}"\nQuery: SELECT * FROM users WHERE username = '${escapeHtml(uname)}' AND password = '${escapeHtml(pass)}'`;
+      analysisNote = `SQL sintaksis xatosi (Zaiflik belgisi!)`;
+      recordIssue(`SQL Error Disclosure`, `High`, path, `Yolg'iz tirnoq (') SQL xatosini keltirib chiqardi.`);
+    } else if (uname === `admin` && pass === SIM_DB.users[0].password) {
+      status = 200;
+      statusText = `OK`;
+      resBody = `<h2>Administrator Paneli</h2><p>Xush kelibsiz!</p>`;
+    } else {
+      status = 401;
+      statusText = `Unauthorized`;
+      resBody = `<!DOCTYPE html><html><body><p>Admin kirish rad etildi. Noto'g'ri ma'lumot.</p></body></html>`;
+      analysisNote = `Kirish rad etildi`;
+    }
+  }
+  // ROUTE 3: /products/3 (b.jpeg endpoint) & /api/orders/:id & /api/Users (Lab 3 - IDOR / BOLA)
+  else if (path.startsWith(`/products/`)) {
+    const pid = Number(path.split(`/`).pop());
+    const prod = SIM_DB.products.find(function(p) { return p.id === pid; });
+    if (prod) {
+      mime = `HTML`;
+      resBody = `<!DOCTYPE html><html><body><h1>${escapeHtml(prod.name)}</h1><p>Narxi: ${prod.price}</p><p>${escapeHtml(prod.desc)}</p><!-- API eslatma: /api/orders/104 va /api/Users --></body></html>`;
+      analysisNote = `Mahsulot #${pid}`;
+    } else {
+      status = 404;
+      statusText = `Not Found`;
+      resBody = `Mahsulot topilmadi (ID: ${escapeHtml(String(pid))})`;
+    }
+  }
+  else if (path.startsWith(`/api/orders/`)) {
+    const oid = Number(path.split(`/`).pop());
+    const ord = SIM_DB.orders[oid];
+    mime = `JSON`;
+    extraHeaders[`Content-Type`] = `application/json; charset=utf-8`;
+    if (ord) {
+      resBody = JSON.stringify(ord, null, 2);
+      if (oid !== 104) {
+        analysisNote = `IDOR ANIQLANDI! Boshqa mijoz (${ord.owner})`;
+        markLabSolved(3, `Lab 3 hal qilindi: IDOR orqali "${ord.owner}" buyurtmasi (#${oid}) o'qildi!`);
+        recordIssue(`Broken Object Level Authorization (IDOR)`, `High`, path, `Jasur (104) hisobidan ${ord.owner} (#${oid}) buyurtmasi o'qildi.`);
+      } else {
+        analysisNote = `Shaxsiy buyurtma #104`;
+      }
+    } else {
+      status = 404;
+      statusText = `Not Found`;
+      resBody = JSON.stringify({ error: `Buyurtma topilmadi`, orderId: oid }, null, 2);
+    }
+  }
+  else if (path === `/api/Users` || path === `/api/users`) {
+    mime = `JSON`;
+    extraHeaders[`Content-Type`] = `application/json; charset=utf-8`;
+    resBody = JSON.stringify({
+      status: `success`,
+      data: SIM_DB.users.map(function(u) {
+        return { id: u.id, username: u.username, email: u.email, role: u.role, secretNote: u.secretNote };
+      })
+    }, null, 2);
+    analysisNote = `BOLA/IDOR: Barcha foydalanuvchilar sizib chiqdi!`;
+    markLabSolved(3, `Lab 3 hal qilindi: /api/Users orqali barcha mijozlar ma'lumoti olindi!`);
+    recordIssue(`Sensitive Data Exposure (/api/Users)`, `High`, path, `Autentifikatsiyasiz barcha foydalanuvchilar ro'yxati qaytarildi.`);
+  }
+  // ROUTE 4: /search?q=... (Lab 4 - Reflected XSS)
+  else if (path === `/search`) {
+    const q = req.queryParams.q || ``;
+    const xssDetected = /(\x3Cscript|onerror\s*=|onload\s*=|<svg|<img|javascript:)/i.test(q);
+    mime = `HTML`;
+    resBody = `<!DOCTYPE html><html><body><h2>Qidiruv natijalari</h2><p>Siz qidirdingiz: ${q}</p><p>Topilgan mahsulotlar: Olma Sharbati, Qulupnay Limonad</p></body></html>`;
+    if (xssDetected) {
+      analysisNote = `REFLECTED XSS BAJARILDI!`;
+      markLabSolved(4, `Lab 4 hal qilindi: Qidiruv satrida Reflected XSS muvaffaqiyatli ishga tushirildi!`);
+      recordIssue(`Reflected Cross-Site Scripting (XSS)`, `High`, `${path}?q=...`, `Ekranlanmagan payload: ${q}`);
+    } else {
+      analysisNote = `Qidiruv: ${q || `(bo'sh)`}`;
+    }
+  }
+  // DEFAULT / HOME / LOGIN GET
+  else if (path === `/login` || path === `/admin-login` || path === `/`) {
+    resBody = `<!DOCTYPE html><html><body><h1>Example Shop Web Lab</h1><p>Endpoint: ${escapeHtml(path)}</p></body></html>`;
+    analysisNote = `Sahifa yuklandi`;
+  } else {
+    status = 404;
+    statusText = `Not Found`;
+    resBody = `404 — Endpoint topilmadi: ${escapeHtml(path)}`;
+    analysisNote = `404 Topilmadi`;
+  }
+
+  extraHeaders[`Content-Length`] = String(resBody.length);
+  const headerStr = Object.entries(extraHeaders).map(function(kv) { return `${kv[0]}: ${kv[1]}`; }).join(`\n`);
+  const rawRes = `HTTP/2 ${status} ${statusText}\n${headerStr}\n\n${resBody}`;
+
+  return {
+    req,
+    rawReq: rawReqText,
+    rawRes,
+    status,
+    statusText,
+    length: resBody.length,
+    mime,
+    timeMs: delayMs,
+    analysisNote,
+    resBody,
+    xssTriggered: path === `/search` && /(\x3Cscript|onerror\s*=|onload\s*=|<svg|<img|javascript:)/i.test(req.queryParams.q || ``)
+  };
+}
+
+function recordIssue(name, severity, path, detail) {
+  const exists = appState.issues.some(function(i) { return i.name === name && i.path === path; });
+  if (!exists) {
+    appState.issues.unshift({ name, severity, path, detail, time: new Date().toLocaleTimeString(`uz-UZ`) });
+    logEvent(`Scanner Issue [${severity}]: ${name} (${path})`);
+  }
+}
+
+function logEvent(msg) {
+  appState.eventLog.unshift(`[${new Date().toLocaleTimeString(`uz-UZ`)}] ${msg}`);
+  if (appState.eventLog.length > 40) appState.eventLog.pop();
+}
+
+function markLabSolved(labNum, toastText) {
+  if (!appState.solvedLabs.includes(labNum)) {
+    appState.solvedLabs.push(labNum);
+    logEvent(`MUVAFFAQIYAT: ${toastText}`);
+  }
+  appState.lastLabResult = { type: `success`, text: toastText };
+  renderLabHeaderPills();
+  renderDashboard();
+  saveAppState();
+}
+
+// =========================================================================
+// 4. PROXY PIPELINE (Intercept -> Lab -> HTTP History)
+// =========================================================================
+function sendThroughProxy(rawReqText, toolSource, callbackOnComplete) {
+  if (appState.interceptOn && toolSource === `Proxy`) {
+    appState.pendingIntercept = { rawReq: rawReqText, callback: callbackOnComplete || null };
+    updateInterceptUI();
+    switchBurpTab(`proxy`);
+    switchProxySub(`intercept`);
+    appState.lastLabResult = { type: `warning`, text: `So'rov Burp Proxy'da to'xtatildi (Intercept ON). Davom ettirish uchun chapda Forward bosing.` };
+    renderLabViewport();
+    return;
+  }
+  executeAndRecordRequest(rawReqText, toolSource, callbackOnComplete);
+}
+
+function executeAndRecordRequest(rawReqText, toolSource, callbackOnComplete) {
+  const result = evaluateLabRequest(rawReqText, toolSource);
+  const entry = {
+    id: appState.nextReqId++,
+    tool: toolSource,
+    host: `https://example.com`,
+    method: result.req.method,
+    url: result.req.fullPath,
+    hasParams: Object.keys(result.req.queryParams).length > 0 || result.req.body.length > 0,
+    status: result.status,
+    length: result.length,
+    mime: result.mime,
+    timeMs: result.timeMs,
+    rawReq: result.rawReq,
+    rawRes: result.rawRes,
+    analysisNote: result.analysisNote
+  };
+
+  appState.httpHistory.unshift(entry);
+  if (appState.httpHistory.length > 80) appState.httpHistory.pop();
+  appState.selectedHistoryId = entry.id;
+
+  renderHttpHistory();
+  renderLogger();
+  renderTargetTree();
+  renderDashboard();
+  saveAppState();
+
+  if (typeof callbackOnComplete === `function`) {
+    callbackOnComplete(result);
+  }
+}
+
+function toggleIntercept() {
+  appState.interceptOn = !appState.interceptOn;
+  updateInterceptUI();
+  saveAppState();
+}
+
+function updateInterceptUI() {
+  const btn = document.getElementById(`btn-intercept-toggle`);
+  const lbl = document.getElementById(`intercept-toggle-label`);
+  const fwd = document.getElementById(`btn-forward`);
+  const drp = document.getElementById(`btn-drop`);
+  const toRep = document.getElementById(`btn-int-to-rep`);
+  const toIntr = document.getElementById(`btn-int-to-intr`);
+  const editor = document.getElementById(`intercept-editor`);
+  const statusTxt = document.getElementById(`intercept-status-text`);
+  const targetLbl = document.getElementById(`intercept-target-label`);
+  const badge = document.getElementById(`intercept-badge`);
+
+  if (btn && lbl) {
+    if (appState.interceptOn) {
+      btn.classList.add(`btn-toggle-active`);
+      lbl.textContent = `Intercept is on`;
+    } else {
+      btn.classList.remove(`btn-toggle-active`);
+      lbl.textContent = `Intercept is off`;
+    }
+  }
+
+  const hasPending = Boolean(appState.pendingIntercept);
+  if (fwd) fwd.disabled = !hasPending;
+  if (drp) drp.disabled = !hasPending;
+  if (toRep) toRep.disabled = !hasPending;
+  if (toIntr) toIntr.disabled = !hasPending;
+
+  if (badge) {
+    badge.style.display = hasPending ? `inline-flex` : `none`;
+    badge.textContent = hasPending ? `1` : `0`;
+  }
+
+  if (hasPending && editor) {
+    editor.value = appState.pendingIntercept.rawReq;
+    if (statusTxt) statusTxt.textContent = `1 ta so'rov ushlandi — tahrirlab Forward bosing`;
+    if (targetLbl) targetLbl.textContent = `https://example.com:443`;
+    renderInspectorInto(`intercept-inspector-body`, appState.pendingIntercept.rawReq, ``, true);
+  } else {
+    if (editor && !hasPending) editor.value = ``;
+    if (statusTxt) statusTxt.textContent = appState.interceptOn ? `So'rov kutilmoqda...` : `Kuzatish rejimi o'chiq`;
+    if (targetLbl) targetLbl.textContent = `Navbat bo'sh`;
+    const insp = document.getElementById(`intercept-inspector-body`);
+    if (insp) insp.innerHTML = `<span style="color:var(--on-surface-variant);">So'rov ushlanganda parametrlar, sarlavhalar va cookie-lar shu yerda ko'rinadi.</span>`;
+  }
+}
+
+function forwardIntercepted() {
+  if (!appState.pendingIntercept) return;
+  const editor = document.getElementById(`intercept-editor`);
+  const editedReq = editor ? editor.value : appState.pendingIntercept.rawReq;
+  const cb = appState.pendingIntercept.callback;
+  appState.pendingIntercept = null;
+  updateInterceptUI();
+  executeAndRecordRequest(editedReq, `Proxy`, cb);
+}
+
+function dropIntercepted() {
+  if (!appState.pendingIntercept) return;
+  appState.pendingIntercept = null;
+  updateInterceptUI();
+  appState.lastLabResult = { type: `error`, text: `So'rov Burp Proxy tomonidan tashlab yuborildi (Dropped).` };
+  renderLabViewport();
+}
+
+function sendInterceptToRepeater() {
+  if (!appState.pendingIntercept) return;
+  const editor = document.getElementById(`intercept-editor`);
+  openInRepeater(editor ? editor.value : appState.pendingIntercept.rawReq);
+}
+
+function sendInterceptToIntruder() {
+  if (!appState.pendingIntercept) return;
+  const editor = document.getElementById(`intercept-editor`);
+  openInIntruder(editor ? editor.value : appState.pendingIntercept.rawReq);
+}
+
+// =========================================================================
+// 5. HTTP HISTORY & INSPECTOR
+// =========================================================================
+function renderHttpHistory() {
+  const tbody = document.getElementById(`http-history-tbody`);
+  const filterEl = document.getElementById(`history-filter`);
+  if (!tbody) return;
+  const q = filterEl ? filterEl.value.trim().toLowerCase() : ``;
+
+  const filtered = appState.httpHistory.filter(function(item) {
+    if (!q) return true;
+    return `${item.method} ${item.url} ${item.status}`.toLowerCase().includes(q);
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--on-surface-variant);padding:var(--space-md);">Hozircha HTTP so'rovlar tarixi bo'sh. O'ng tarafdagi laboratoriyada biror amal bajaring.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(function(item) {
+    const selClass = item.id === appState.selectedHistoryId ? `selected-row` : ``;
+    const stClass = item.status >= 500 ? `status-5xx` : (item.status >= 400 ? `status-4xx` : (item.status >= 300 ? `status-3xx` : `status-2xx`));
+    return `<tr class="${selClass}" onclick="selectHistoryRow(${item.id})">
+      <td>${item.id}</td>
+      <td>${escapeHtml(item.host)}</td>
+      <td><span class="hl-method">${escapeHtml(item.method)}</span></td>
+      <td>${escapeHtml(item.url)}</td>
+      <td>${item.hasParams ? `Ha` : `-`}</td>
+      <td><span class="status-chip ${stClass}">${item.status}</span></td>
+      <td class="num">${item.length}</td>
+      <td>${escapeHtml(item.mime)}</td>
+      <td class="num">${item.timeMs} ms</td>
+    </tr>`;
+  }).join(``);
+
+  updateSelectedHistoryDetails();
+}
+
+function selectHistoryRow(id) {
+  appState.selectedHistoryId = id;
+  renderHttpHistory();
+}
+
+function updateSelectedHistoryDetails() {
+  const item = appState.httpHistory.find(function(h) { return h.id === appState.selectedHistoryId; });
+  const reqV = document.getElementById(`history-req-view`);
+  const resV = document.getElementById(`history-res-view`);
+  const btnRep = document.getElementById(`hist-to-rep`);
+  const btnIntr = document.getElementById(`hist-to-intr`);
+  const btnCA = document.getElementById(`hist-to-comp-a`);
+  const btnCB = document.getElementById(`hist-to-comp-b`);
+
+  const has = Boolean(item);
+  if (btnRep) btnRep.disabled = !has;
+  if (btnIntr) btnIntr.disabled = !has;
+  if (btnCA) btnCA.disabled = !has;
+  if (btnCB) btnCB.disabled = !has;
+
+  if (!item) return;
+  if (reqV) {
+    reqV.innerHTML = appState.historyReqMode === `pretty` ? formatHttpHighlight(item.rawReq) : escapeHtml(item.rawReq);
+  }
+  if (resV) {
+    resV.innerHTML = appState.historyResMode === `pretty` ? formatHttpHighlight(item.rawRes) : escapeHtml(item.rawRes);
+  }
+  renderInspectorInto(`history-inspector-body`, item.rawReq, item.rawRes, false);
+}
+
+function setHistoryViewMode(which, mode, btn) {
+  if (which === `req`) appState.historyReqMode = mode;
+  else appState.historyResMode = mode;
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll(`.mini-tab`).forEach(function(b) { b.classList.remove(`active`); });
+    btn.classList.add(`active`);
+  }
+  updateSelectedHistoryDetails();
+}
+
+function sendSelectedHistoryTo(dest) {
+  const item = appState.httpHistory.find(function(h) { return h.id === appState.selectedHistoryId; });
+  if (!item) return;
+  if (dest === `repeater`) openInRepeater(item.rawReq);
+  else if (dest === `intruder`) openInIntruder(item.rawReq);
+  else if (dest === `comparerA`) {
+    const el = document.getElementById(`comp-a`);
+    if (el) el.value = item.rawRes;
+    switchBurpTab(`comparer`);
+  } else if (dest === `comparerB`) {
+    const el = document.getElementById(`comp-b`);
+    if (el) el.value = item.rawRes;
+    switchBurpTab(`comparer`);
+  }
+}
+
+function renderInspectorInto(containerId, rawReq, rawRes, editableForRepeater) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const req = parseRawHttpRequest(rawReq);
+  const resParsed = rawRes ? parseRawHttpRequest(rawRes) : { headers: {} };
+
+  const makeSection = function(title, entries, groupType) {
+    if (!entries.length) return ``;
+    const rows = entries.map(function(kv) {
+      if (editableForRepeater) {
+        return `<div class="kv-row">
+          <span class="kv-key" title="${escapeHtml(kv[0])}">${escapeHtml(kv[0])}</span>
+          <input type="text" class="kv-input" value="${escapeHtml(kv[1])}" data-group="${escapeHtml(groupType)}" data-key="${escapeHtml(kv[0])}" onchange="updateRepeaterParamFromInput(this)">
+        </div>`;
+      }
+      return `<div class="kv-row">
+        <span class="kv-key" title="${escapeHtml(kv[0])}">${escapeHtml(kv[0])}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(kv[1])}</span>
+      </div>`;
+    }).join(``);
+    return `<div class="inspector-section">
+      <div class="inspector-summary"><span>${title}</span><span class="mono-label">${entries.length}</span></div>
+      <div class="inspector-body">${rows}</div>
+    </div>`;
+  };
+
+  const attrs = [[`Method`, req.method], [`Path`, req.path], [`Protocol`, req.protocol]];
+  let html = makeSection(`Request attributes`, attrs, `attr`);
+  html += makeSection(`Query parameters`, Object.entries(req.queryParams), `query`);
+  html += makeSection(`Body parameters`, Object.entries(req.bodyParams), `body`);
+  html += makeSection(`Request cookies`, Object.entries(req.cookies), `cookie`);
+  html += makeSection(`Request headers`, Object.entries(req.headers), `header`);
+  if (rawRes) {
+    html += makeSection(`Response headers`, Object.entries(resParsed.headers), `resheader`);
+  }
+  box.innerHTML = html;
+}
+
+// =========================================================================
+// 6. REPEATER (b.jpeg replica)
+// =========================================================================
+function getActiveRepeaterTab() {
+  return appState.repeaterTabs.find(function(t) { return t.id === appState.activeRepeaterTabId; }) || appState.repeaterTabs[0];
+}
+
+function openInRepeater(rawReq) {
+  const newId = appState.repeaterTabs.reduce(function(mx, t) { return Math.max(mx, t.id); }, 0) + 1;
+  appState.repeaterTabs.push({
+    id: newId,
+    title: String(newId),
+    rawReq: rawReq,
+    rawRes: ``,
+    resMeta: ``,
+    history: [],
+    histIdx: -1
+  });
+  appState.activeRepeaterTabId = newId;
+  switchBurpTab(`repeater`);
+  renderRepeater();
+  saveAppState();
+}
+
+function addNewRepeaterTab() {
+  const active = getActiveRepeaterTab();
+  openInRepeater(active ? active.rawReq : `GET / HTTP/2\nHost: example.com\n\n`);
+}
+
+function selectRepeaterTab(id) {
+  appState.activeRepeaterTabId = id;
+  renderRepeater();
+}
+
+function renderRepeater() {
+  const bar = document.getElementById(`repeater-tabs-bar`);
+  const editor = document.getElementById(`repeater-req-editor`);
+  const prettyReq = document.getElementById(`repeater-req-pretty`);
+  const resView = document.getElementById(`repeater-res-viewer`);
+  const resRender = document.getElementById(`repeater-res-render`);
+  const resMeta = document.getElementById(`repeater-res-meta`);
+  const btnBack = document.getElementById(`btn-rep-back`);
+  const btnFwd = document.getElementById(`btn-rep-fwd`);
+
+  const tab = getActiveRepeaterTab();
+  if (!tab) return;
+
+  if (bar) {
+    let tabsHtml = appState.repeaterTabs.map(function(t) {
+      const cls = t.id === tab.id ? `rep-tab-btn active` : `rep-tab-btn`;
+      return `<button type="button" class="${cls}" onclick="selectRepeaterTab(${t.id})">${escapeHtml(t.title)}</button>`;
+    }).join(``);
+    tabsHtml += `<button type="button" class="rep-tab-btn" onclick="addNewRepeaterTab()" title="Yangi tab">+</button>`;
+    bar.innerHTML = tabsHtml;
+  }
+
+  if (editor) {
+    editor.value = tab.rawReq;
+    editor.style.display = appState.repeaterReqMode === `raw` ? `block` : `none`;
+  }
+  if (prettyReq) {
+    prettyReq.innerHTML = formatHttpHighlight(tab.rawReq);
+    prettyReq.style.display = appState.repeaterReqMode === `pretty` ? `block` : `none`;
+  }
+
+  if (resMeta) resMeta.textContent = tab.resMeta || ``;
+
+  if (resView && resRender) {
+    if (appState.repeaterResMode === `render`) {
+      resView.style.display = `none`;
+      resRender.style.display = `block`;
+      if (!tab.rawRes) {
+        resRender.innerHTML = `<p class="mono-label">Javob hali olinmagan.</p>`;
+      } else {
+        const split = tab.rawRes.indexOf(`\n\n`);
+        const body = split >= 0 ? tab.rawRes.slice(split + 2) : tab.rawRes;
+        const xssHit = /(\x3Cscript|onerror\s*=|onload\s*=|<svg|<img)/i.test(body) && tab.rawReq.includes(`/search`);
+        resRender.innerHTML = (xssHit ? `<div class="xss-sim-dialog" style="margin-bottom:8px;"><strong>XSS Alert Simulyatsiyasi:</strong> Skript bajarildi! (<code>document.domain = example.com</code>)</div>` : ``)
+          + `<div style="background:var(--background);border:var(--rule);padding:var(--space-sm);font-size:0.875rem;">${escapeHtml(body).replace(/\n/g, `<br>`)}</div>`;
+      }
+    } else {
+      resRender.style.display = `none`;
+      resView.style.display = `block`;
+      if (!tab.rawRes) {
+        resView.textContent = `So'rovni yuborish uchun to'q sariq "Send" tugmasini bosing.`;
+      } else {
+        resView.innerHTML = appState.repeaterResMode === `pretty` ? formatHttpHighlight(tab.rawRes) : escapeHtml(tab.rawRes);
+      }
+    }
+  }
+
+  if (btnBack) btnBack.disabled = tab.histIdx <= 0;
+  if (btnFwd) btnFwd.disabled = tab.histIdx < 0 || tab.histIdx >= tab.history.length - 1;
+
+  renderInspectorInto(`repeater-inspector-body`, tab.rawReq, tab.rawRes, true);
+}
+
+function syncRepeaterFromEditor() {
+  const editor = document.getElementById(`repeater-req-editor`);
+  const tab = getActiveRepeaterTab();
+  if (editor && tab) {
+    tab.rawReq = editor.value;
+    renderInspectorInto(`repeater-inspector-body`, tab.rawReq, tab.rawRes, true);
+  }
+}
+
+function updateRepeaterParamFromInput(el) {
+  if (!el) return;
+  updateRepeaterParam(el.dataset.group, el.dataset.key, el.value);
+}
+
+function updateRepeaterParam(groupType, key, newVal) {
+  const tab = getActiveRepeaterTab();
+  if (!tab) return;
+  const parsed = parseRawHttpRequest(tab.rawReq);
+  if (groupType === `query`) parsed.queryParams[key] = newVal;
+  else if (groupType === `body`) parsed.bodyParams[key] = newVal;
+  else if (groupType === `header`) parsed.headers[key] = newVal;
+  else if (groupType === `cookie`) {
+    parsed.cookies[key] = newVal;
+    parsed.headers[`Cookie`] = Object.entries(parsed.cookies).map(function(kv) { return `${kv[0]}=${kv[1]}`; }).join(`; `);
+  }
+  tab.rawReq = buildRawHttpRequest(parsed);
+  renderRepeater();
+}
+
+function sendRepeaterRequest() {
+  const tab = getActiveRepeaterTab();
+  const editor = document.getElementById(`repeater-req-editor`);
+  const statusLbl = document.getElementById(`rep-inspector-status`);
+  if (!tab) return;
+  if (editor) tab.rawReq = editor.value;
+  if (statusLbl) statusLbl.textContent = `Yuborilmoqda...`;
+
+  executeAndRecordRequest(tab.rawReq, `Repeater`, function(result) {
+    tab.rawRes = result.rawRes;
+    tab.resMeta = `(${result.status} ${result.statusText} • ${result.length} bayt • ${result.timeMs} ms)`;
+    tab.history.push({ rawReq: tab.rawReq, rawRes: result.rawRes, resMeta: tab.resMeta });
+    tab.histIdx = tab.history.length - 1;
+    if (statusLbl) statusLbl.textContent = `${result.timeMs} ms`;
+    renderRepeater();
+    renderLabViewport();
+    saveAppState();
+  });
+}
+
+function stepRepeaterHistory(delta) {
+  const tab = getActiveRepeaterTab();
+  if (!tab) return;
+  const next = tab.histIdx + delta;
+  if (next >= 0 && next < tab.history.length) {
+    tab.histIdx = next;
+    tab.rawReq = tab.history[next].rawReq;
+    tab.rawRes = tab.history[next].rawRes;
+    tab.resMeta = tab.history[next].resMeta;
+    renderRepeater();
+  }
+}
+
+function setRepeaterReqMode(mode, btn) {
+  appState.repeaterReqMode = mode;
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll(`.mini-tab`).forEach(function(b) { b.classList.remove(`active`); });
+    btn.classList.add(`active`);
+  }
+  renderRepeater();
+}
+
+function setRepeaterResMode(mode, btn) {
+  appState.repeaterResMode = mode;
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll(`.mini-tab`).forEach(function(b) { b.classList.remove(`active`); });
+    btn.classList.add(`active`);
+  }
+  renderRepeater();
+}
+
+function sendRepeaterToIntruder() {
+  const tab = getActiveRepeaterTab();
+  if (tab) openInIntruder(tab.rawReq);
+}
+
+function sendRepeaterToComparer(slot) {
+  const tab = getActiveRepeaterTab();
+  if (!tab) return;
+  const target = document.getElementById(slot === `A` ? `comp-a` : `comp-b`);
+  if (target) target.value = tab.rawRes || tab.rawReq;
+  switchBurpTab(`comparer`);
+}
+
+// =========================================================================
+// 7. INTRUDER (bu.jpeg replica)
+// =========================================================================
+function openInIntruder(rawReq) {
+  const tmpl = document.getElementById(`intr-template`);
+  if (tmpl) tmpl.value = rawReq;
+  switchBurpTab(`intruder`);
+  switchIntruderSub(`positions`);
+}
+
+function wrapSelectionWithMarker() {
+  const tmpl = document.getElementById(`intr-template`);
+  if (!tmpl) return;
+  const start = tmpl.selectionStart;
+  const end = tmpl.selectionEnd;
+  if (start === end) return;
+  const val = tmpl.value;
+  tmpl.value = `${val.slice(0, start)}§${val.slice(start, end)}§${val.slice(end)}`;
+}
+
+function clearIntruderMarkers() {
+  const tmpl = document.getElementById(`intr-template`);
+  if (tmpl) tmpl.value = tmpl.value.replace(/§/g, ``);
+}
+
+function loadIntruderPreset(presetName) {
+  const tmpl = document.getElementById(`intr-template`);
+  if (!tmpl) return;
+  if (presetName === `lab1_user`) {
+    tmpl.value = `POST /login HTTP/2\nHost: example.com\nContent-Type: application/x-www-form-urlencoded\n\nusername=§test§&password=123`;
+    loadWordlist(`usernames`);
+  } else if (presetName === `lab3_idor`) {
+    tmpl.value = `GET /api/orders/§104§ HTTP/2\nHost: example.com\nCookie: session=jasur_104_xyz\n\n`;
+    loadWordlist(`ids`);
+  }
+}
+
+function loadWordlist(name) {
+  const wl = document.getElementById(`intr-wordlist`);
+  if (wl && WORDLISTS[name]) {
+    wl.value = WORDLISTS[name].join(`\n`);
+  }
+}
+
+function startIntruderAttack() {
+  if (intruderAttackRunning) return;
+  const tmplEl = document.getElementById(`intr-template`);
+  const wlEl = document.getElementById(`intr-wordlist`);
+  const progEl = document.getElementById(`intr-progress-label`);
+  const badge = document.getElementById(`intr-count-badge`);
+
+  if (!tmplEl || !wlEl) return;
+  const template = tmplEl.value;
+  const payloads = wlEl.value.split(`\n`).map(function(s) { return s.trim(); }).filter(Boolean);
+  if (!template.includes(`§`) || payloads.length === 0) {
+    if (progEl) progEl.textContent = `Xatolik: Shablon ichida §belgi§ va Payloads ro'yxati bo'lishi shart!`;
+    switchIntruderSub(`positions`);
+    return;
+  }
+
+  switchIntruderSub(`results`);
+  appState.intruderResults = [];
+  appState.selectedIntruderIdx = null;
+  intruderAttackRunning = true;
+
+  let i = 0;
+  function stepAttack() {
+    if (i >= payloads.length) {
+      intruderAttackRunning = false;
+      if (progEl) progEl.textContent = `Hujum yakunlandi (${payloads.length} ta so'rov bajarildi).`;
+      renderIntruderResults();
+      renderLabViewport();
+      return;
+    }
+    const payload = payloads[i];
+    const reqText = template.replace(/§[^§]*§/g, payload);
+    const res = evaluateLabRequest(reqText, `Intruder`);
+
+    appState.intruderResults.push({
+      index: i + 1,
+      payload,
+      status: res.status,
+      error: res.status >= 500 ? `SQL Error` : `-`,
+      length: res.length,
+      time: res.timeMs,
+      note: res.analysisNote,
+      rawReq: reqText,
+      rawRes: res.rawRes
+    });
+
+    // Also add to Logger
+    appState.httpHistory.unshift({
+      id: appState.nextReqId++,
+      tool: `Intruder`,
+      host: `https://example.com`,
+      method: res.req.method,
+      url: res.req.fullPath,
+      hasParams: true,
+      status: res.status,
+      length: res.length,
+      mime: res.mime,
+      timeMs: res.timeMs,
+      rawReq: reqText,
+      rawRes: res.rawRes
+    });
+
+    if (badge) {
+      badge.style.display = `inline-flex`;
+      badge.textContent = String(appState.intruderResults.length);
+    }
+    if (progEl) progEl.textContent = `Jarayon: ${i + 1} / ${payloads.length}...`;
+    renderIntruderResults();
+    i++;
+    setTimeout(stepAttack, 90);
+  }
+  stepAttack();
+}
+
+function sortIntruderBy(key) {
+  if (appState.intruderSort.key === key) appState.intruderSort.dir *= -1;
+  else {
+    appState.intruderSort.key = key;
+    appState.intruderSort.dir = -1;
+  }
+  appState.intruderResults.sort(function(a, b) {
+    if (a[key] < b[key]) return -1 * appState.intruderSort.dir;
+    if (a[key] > b[key]) return 1 * appState.intruderSort.dir;
+    return 0;
+  });
+  renderIntruderResults();
+}
+
+function renderIntruderResults() {
+  const tbody = document.getElementById(`intr-results-tbody`);
+  if (!tbody) return;
+  if (appState.intruderResults.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--on-surface-variant);">Hujum natijalari shu yerda ko'rinadi.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = appState.intruderResults.map(function(row, idx) {
+    const sel = idx === appState.selectedIntruderIdx ? `selected-row` : ``;
+    const stCls = row.status === 200 ? `status-2xx` : (row.status >= 500 ? `status-5xx` : `status-4xx`);
+    const isAnomaly = row.time > 200 || row.status === 200;
+    return `<tr class="${sel}" onclick="selectIntruderRow(${idx})">
+      <td>${row.index}</td>
+      <td><strong>${escapeHtml(row.payload)}</strong></td>
+      <td><span class="status-chip ${stCls}">${row.status}</span></td>
+      <td>${escapeHtml(row.error)}</td>
+      <td class="num">${row.length}</td>
+      <td class="num" style="${isAnomaly ? `color:var(--burp-orange);font-weight:700;` : ``}">${row.time}</td>
+      <td>${escapeHtml(row.note)}</td>
+    </tr>`;
+  }).join(``);
+}
+
+function selectIntruderRow(idx) {
+  appState.selectedIntruderIdx = idx;
+  renderIntruderResults();
+  const row = appState.intruderResults[idx];
+  const reqP = document.getElementById(`intr-req-preview`);
+  const resP = document.getElementById(`intr-res-preview`);
+  const btn = document.getElementById(`intr-to-rep`);
+  if (row && reqP && resP) {
+    reqP.innerHTML = formatHttpHighlight(row.rawReq);
+    resP.innerHTML = formatHttpHighlight(row.rawRes);
+    if (btn) btn.disabled = false;
+  }
+}
+
+function sendIntruderRowToRepeater() {
+  if (appState.selectedIntruderIdx === null) return;
+  const row = appState.intruderResults[appState.selectedIntruderIdx];
+  if (row) openInRepeater(row.rawReq);
+}
+
+// =========================================================================
+// 8. DECODER, COMPARER, SEQUENCER, COLLABORATOR, TARGET, LOGGER, DASHBOARD
+// =========================================================================
+async function runDecoder(op, fmt) {
+  const inp = document.getElementById(`decoder-input`);
+  const out = document.getElementById(`decoder-output`);
+  const msg = document.getElementById(`decoder-msg`);
+  if (!inp || !out) return;
+  const txt = inp.value;
+  let result = ``;
+  let info = ``;
+
+  try {
+    if (op === `encode` && fmt === `url`) result = encodeURIComponent(txt);
+    else if (op === `decode` && fmt === `url`) result = decodeURIComponent(txt);
+    else if (op === `encode` && fmt === `base64`) result = btoa(unescape(encodeURIComponent(txt)));
+    else if (op === `decode` && fmt === `base64`) result = decodeURIComponent(escape(atob(txt.trim())));
+    else if (op === `encode` && fmt === `html`) result = escapeHtml(txt);
+    else if (op === `decode` && fmt === `html`) {
+      result = txt.replace(/&lt;/g, `<`).replace(/&gt;/g, `>`).replace(/&quot;/g, `"`).replace(/&#39;/g, `'`).replace(/&amp;/g, `&`);
+    } else if (op === `encode` && fmt === `hex`) {
+      result = Array.from(txt).map(function(c) { return c.charCodeAt(0).toString(16).padStart(2, `0`); }).join(``);
+    } else if (op === `decode` && fmt === `hex`) {
+      const clean = txt.replace(/\s+/g, ``);
+      for (let i = 0; i < clean.length; i += 2) {
+        result += String.fromCharCode(parseInt(clean.substr(i, 2), 16));
+      }
+    } else if (op === `hash` && fmt === `sha256`) {
+      const buf = await crypto.subtle.digest(`SHA-256`, new TextEncoder().encode(txt));
+      result = Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, `0`); }).join(``);
+    } else if (op === `smart`) {
+      if (/%[0-9A-Fa-f]{2}/.test(txt)) {
+        result = decodeURIComponent(txt);
+        info = `Smart Decode: URL kodlash aniqlandi`;
+      } else if (/^[A-Za-z0-9+/=]{8,}$/.test(txt.trim())) {
+        result = decodeURIComponent(escape(atob(txt.trim())));
+        info = `Smart Decode: Base64 aniqlandi`;
+      } else if (/^[0-9a-fA-F]{6,}$/.test(txt.trim()) && txt.trim().length % 2 === 0) {
+        for (let i = 0; i < txt.trim().length; i += 2) result += String.fromCharCode(parseInt(txt.trim().substr(i, 2), 16));
+        info = `Smart Decode: Hex aniqlandi`;
+      } else {
+        result = txt;
+        info = `Smart Decode: Maxsus kodlash topilmadi`;
+      }
+    }
+    out.value = result;
+    if (msg) msg.textContent = info || `${op.toUpperCase()} (${fmt.toUpperCase()}) bajarildi.`;
+  } catch (err) {
+    if (msg) msg.textContent = `Kodlash/Dekodlash xatosi: kiritilgan matn ${fmt} formatiga mos emas.`;
+  }
+}
+
+function loadComparerSample() {
+  const a = document.getElementById(`comp-a`);
+  const b = document.getElementById(`comp-b`);
+  if (a) a.value = `HTTP/2 401 Unauthorized\nContent-Length: 74\n\n<div class="err">Noto'g'ri login yoki parol.</div>`;
+  if (b) b.value = `HTTP/2 401 Unauthorized\nContent-Length: 91\n\n<div class="err">Noto'g'ri parol kiritildi. Qayta urinib ko'ring!</div>`;
+  runComparer(`words`);
+}
+
+function runComparer() {
+  const aEl = document.getElementById(`comp-a`);
+  const bEl = document.getElementById(`comp-b`);
+  const out = document.getElementById(`comparer-diff-out`);
+  if (!aEl || !bEl || !out) return;
+  const wordsA = aEl.value.split(/\s+/);
+  const wordsB = bEl.value.split(/\s+/);
+  const maxLen = Math.max(wordsA.length, wordsB.length);
+  let html = ``;
+  let diffs = 0;
+  for (let i = 0; i < maxLen; i++) {
+    const wa = wordsA[i] || ``;
+    const wb = wordsB[i] || ``;
+    if (wa === wb) {
+      html += `<span>${escapeHtml(wa)} </span>`;
+    } else {
+      diffs++;
+      if (wa) html += `<span style="background:var(--error-container);color:var(--error);text-decoration:line-through;">${escapeHtml(wa)}</span> `;
+      if (wb) html += `<span style="background:var(--positive-container);color:var(--positive);font-weight:600;">${escapeHtml(wb)}</span> `;
+    }
+  }
+  out.innerHTML = `<div class="mono-label" style="margin-bottom:6px;">Topilgan farqlar soni: ${diffs}</div><div>${html}</div>`;
+}
+
+function runSequencerAnalysis() {
+  const sel = document.getElementById(`seq-source`);
+  const box = document.getElementById(`seq-results-box`);
+  if (!sel || !box) return;
+  const isWeak = sel.value === `weak`;
+  const samples = [];
+  for (let i = 0; i < 6; i++) {
+    if (isWeak) samples.push(`USER104_00${10 + i}`);
+    else {
+      const arr = new Uint8Array(8);
+      crypto.getRandomValues(arr);
+      samples.push(Array.from(arr).map(function(b) { return b.toString(16).padStart(2, `0`); }).join(``));
+    }
+  }
+  const bits = isWeak ? 14 : 128;
+  const verdict = isWeak ? `ZAIF (Taxmin qilish oson — ketma-ket raqamlar)` : `KUCHLI (Kriptografik tasodifiy)`;
+  const cls = isWeak ? `status-5xx` : `status-2xx`;
+  box.innerHTML = `
+    <div class="mono-label">Entropiya xulosasi</div>
+    <div style="margin:8px 0;"><span class="status-chip ${cls}">${verdict}</span> — Samarali entropiya: <strong>${bits} bit</strong></div>
+    <div class="mono-label" style="margin-top:8px;">Namuna tokenlar:</div>
+    <pre style="background:var(--background);border:var(--rule);padding:8px;font-family:var(--font-label);font-size:0.75rem;margin:4px 0 0;">${samples.join(`\n`)}</pre>`;
+}
+
+function generateCollabDomain() {
+  const rand = Math.random().toString(36).slice(2, 9);
+  appState.collabDomain = `${rand}.oast.example.com`;
+  const el = document.getElementById(`collab-domain`);
+  if (el) el.value = appState.collabDomain;
+}
+
+function pollCollaborator() {
+  const tbody = document.getElementById(`collab-tbody`);
+  if (!tbody) return;
+  if (appState.collabInteractions.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--on-surface-variant);">Hali tashqi so'rov aniqlanmadi. Repeater'da <code>?url=https://${escapeHtml(appState.collabDomain)}</code> bilan sinab ko'ring.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = appState.collabInteractions.map(function(c) {
+    return `<tr><td>${c.id}</td><td><span class="status-chip status-info">${escapeHtml(c.type)}</span></td><td>${escapeHtml(c.time)}</td><td>${escapeHtml(c.ip)}</td><td>${escapeHtml(c.detail)}</td></tr>`;
+  }).join(``);
+}
+
+function renderTargetTree() {
+  const nodesEl = document.getElementById(`site-tree-nodes`);
+  const detailsEl = document.getElementById(`target-node-details`);
+  const issuesEl = document.getElementById(`target-issues-list`);
+  if (nodesEl) {
+    nodesEl.innerHTML = appState.discoveredPaths.map(function(p) {
+      const cls = p === appState.selectedSitePath ? `tree-node active` : `tree-node`;
+      return `<button type="button" class="${cls}" onclick="selectTargetNode('${escapeHtml(p)}')">
+        <i data-lucide="file-code" width="13" height="13" aria-hidden="true"></i>
+        <span>${escapeHtml(p)}</span>
+      </button>`;
+    }).join(``);
+  }
+  if (detailsEl) {
+    const matching = appState.httpHistory.filter(function(h) { return h.url.split(`?`)[0] === appState.selectedSitePath; });
+    const latest = matching[0];
+    detailsEl.innerHTML = `
+      <div class="mono-label">Endpoint: https://example.com${escapeHtml(appState.selectedSitePath)}</div>
+      <p style="margin:4px 0 var(--space-sm);font-size:0.875rem;">Ushbu manzil bo'yicha tarixda ${matching.length} ta so'rov mavjud.</p>
+      ${latest ? `<pre class="code-viewer" style="border:var(--rule);max-height:240px;">${formatHttpHighlight(latest.rawReq)}</pre>` : `<div class="notice-bar">Hali bu endpointga so'rov yuborilmagan.</div>`}`;
+  }
+  if (issuesEl) {
+    if (appState.issues.length === 0) {
+      issuesEl.innerHTML = `<div class="notice-bar">Hozircha faol muammo aniqlanmadi. Laboratoriyalarda test o'tkazing.</div>`;
+    } else {
+      issuesEl.innerHTML = appState.issues.map(function(iss) {
+        const cls = iss.severity === `High` ? `status-5xx` : `status-3xx`;
+        return `<div class="layer-box" style="margin-bottom:var(--space-sm);">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="status-chip ${cls}">${iss.severity}</span>
+            <strong>${escapeHtml(iss.name)}</strong>
+            <span class="mono-label" style="margin-left:auto;">${escapeHtml(iss.path)}</span>
+          </div>
+          <div style="font-size:0.8125rem;color:var(--on-surface-variant);">${escapeHtml(iss.detail)}</div>
+        </div>`;
+      }).join(``);
+    }
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function selectTargetNode(path) {
+  appState.selectedSitePath = path;
+  renderTargetTree();
+}
+
+function renderLogger() {
+  const tbody = document.getElementById(`logger-tbody`);
+  const filter = document.getElementById(`logger-tool-filter`);
+  if (!tbody) return;
+  const fVal = filter ? filter.value : `ALL`;
+  const rows = appState.httpHistory.filter(function(h) { return fVal === `ALL` || h.tool === fVal; });
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--on-surface-variant);">Log yozuvlari yo'q.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(function(r) {
+    const stCls = r.status >= 500 ? `status-5xx` : (r.status >= 400 ? `status-4xx` : `status-2xx`);
+    return `<tr>
+      <td>${r.id}</td>
+      <td><span class="status-chip status-info">${escapeHtml(r.tool)}</span></td>
+      <td><span class="hl-method">${escapeHtml(r.method)}</span></td>
+      <td>${escapeHtml(r.url)}</td>
+      <td><span class="status-chip ${stCls}">${r.status}</span></td>
+      <td class="num">${r.length}</td>
+      <td class="num">${r.timeMs}</td>
+    </tr>`;
+  }).join(``);
+}
+
+function renderDashboard() {
+  const t = document.getElementById(`dash-total-reqs`);
+  const i = document.getElementById(`dash-issues-count`);
+  const r = document.getElementById(`dash-rep-count`);
+  const s = document.getElementById(`dash-labs-solved`);
+  const cards = document.getElementById(`dash-lab-cards`);
+  const evLog = document.getElementById(`dash-event-log`);
+
+  if (t) t.textContent = String(appState.httpHistory.length);
+  if (i) i.textContent = String(appState.issues.length);
+  if (r) r.textContent = String(appState.httpHistory.filter(function(h) { return h.tool === `Repeater`; }).length);
+  if (s) s.textContent = `${appState.solvedLabs.length} / 4`;
+
+  if (cards) {
+    cards.innerHTML = [1, 2, 3, 4].map(function(num) {
+      const solved = appState.solvedLabs.includes(num);
+      return `<div class="product-tile">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Lab ${num}</strong>
+          <span class="status-chip ${solved ? `status-2xx` : `status-3xx`}">${solved ? `Hal qilindi` : `Kutilmoqda`}</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--on-surface-variant);">${escapeHtml(LAB_GUIDES[num].title)}</div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="selectLab(${num})">Labni ochish</button>
+      </div>`;
+    }).join(``);
+  }
+
+  if (evLog) {
+    evLog.innerHTML = appState.eventLog.length
+      ? appState.eventLog.map(function(e) { return `<div>${escapeHtml(e)}</div>`; }).join(``)
+      : `<div style="color:var(--on-surface-variant);">Tizim tayyor. Laboratoriyalarda harakatni boshlang.</div>`;
+  }
+}
+
+// =========================================================================
+// 9. VULNERABLE WEB LAB (RIGHT PANE)
+// =========================================================================
+function selectLab(labNum) {
+  appState.activeLab = labNum;
+  appState.lastLabResult = null;
+  const sel = document.getElementById(`lab-selector`);
+  if (sel) sel.value = String(labNum);
+
+  const urlMap = {
+    1: `https://example.com/login`,
+    2: `https://example.com/admin-login`,
+    3: `https://example.com/products/3`,
+    4: `https://example.com/search?q=olma`
+  };
+  const bar = document.getElementById(`lab-url-bar`);
+  if (bar) bar.value = urlMap[labNum] || `https://example.com/`;
+
+  renderLabHeaderPills();
+  renderLabViewport();
+  renderGuidePanel();
+  saveAppState();
+}
+
+function renderLabHeaderPills() {
+  const cnt = document.getElementById(`solved-counter`);
+  if (cnt) cnt.textContent = `${appState.solvedLabs.length} / 4`;
+  [1, 2, 3, 4].forEach(function(n) {
+    const p = document.getElementById(`pill-lab-${n}`);
+    if (!p) return;
+    p.classList.toggle(`solved`, appState.solvedLabs.includes(n));
+    p.classList.toggle(`active-lab`, appState.activeLab === n);
+    p.textContent = appState.solvedLabs.includes(n) ? `Lab ${n} ✓` : `Lab ${n}`;
+  });
+}
+
+function reloadCurrentLab() {
+  navigateLabUrl();
+}
+
+function navigateLabUrl() {
+  const bar = document.getElementById(`lab-url-bar`);
+  if (!bar) return;
+  let u = bar.value.trim();
+  if (!u.startsWith(`https://example.com`)) {
+    u = `https://example.com` + (u.startsWith(`/`) ? u : `/${u}`);
+    bar.value = u;
+  }
+  const path = u.slice(`https://example.com`.length) || `/`;
+  const rawReq = `GET ${path} HTTP/2\nHost: example.com\nCookie: session=${appState.labSession.user}_${appState.labSession.userId}_xyz\nUser-Agent: Mozilla/5.0 (LabBrowser/1.0)\n\n`;
+  sendThroughProxy(rawReq, `Proxy`, function(result) {
+    if (path.startsWith(`/api/orders/`) || path === `/api/Users`) {
+      appState.lastLabResult = { type: result.status === 200 ? `success` : `error`, text: `API Javob (${result.status}):\n${result.resBody}` };
+    } else if (path.startsWith(`/search`) && result.xssTriggered) {
+      appState.lastLabResult = { type: `xss`, text: `XSS Bajarildi! Brauzerda skript ishga tushdi: ${result.req.queryParams.q}` };
+    } else {
+      appState.lastLabResult = { type: `info`, text: `Yuklandi: ${path} (${result.status} • ${result.length} bayt)` };
+    }
+    renderLabViewport();
+  });
+}
+
+function renderLabViewport() {
+  const vp = document.getElementById(`lab-viewport`);
+  const sessChip = document.getElementById(`lab-session-chip`);
+  if (sessChip) {
+    sessChip.textContent = `Sessiya: ${appState.labSession.user} (ID: ${appState.labSession.userId})`;
+  }
+  if (!vp) return;
+
+  const lab = appState.activeLab;
+  const isSolved = appState.solvedLabs.includes(lab);
+  const bannerHtml = `<div class="lab-mission-banner ${isSolved ? `solved` : ``}">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:0.875rem;">${escapeHtml(LAB_GUIDES[lab].title)}</strong>
+      <span class="status-chip ${isSolved ? `status-2xx` : `status-3xx`}">${isSolved ? `Hal qilindi!` : `Hal qilinmagan`}</span>
+    </div>
+    <span style="font-size:0.8125rem;color:var(--on-surface-variant);">Har bir tugma bosilganda so'rov Burp Proxy HTTP History'ga tushadi.</span>
+  </div>`;
+
+  let noticeHtml = ``;
+  if (appState.lastLabResult) {
+    if (appState.lastLabResult.type === `xss`) {
+      noticeHtml = `<div class="xss-sim-dialog">
+        <div class="mono-label" style="color:var(--error);">Simulyatsiya qilingan JavaScript Alert()</div>
+        <p style="margin:6px 0 0;font-weight:600;">${escapeHtml(appState.lastLabResult.text)}</p>
+      </div>`;
+    } else {
+      const cls = appState.lastLabResult.type === `success` ? `success` : (appState.lastLabResult.type === `error` ? `error` : (appState.lastLabResult.type === `warning` ? `warning` : ``));
+      noticeHtml = `<div class="notice-bar ${cls}" style="white-space:pre-wrap;">${escapeHtml(appState.lastLabResult.text)}</div>`;
+    }
+  }
+
+  let bodyHtml = ``;
+  if (lab === 1) {
+    bodyHtml = `<div class="lab-card">
+      <h2 style="margin:0 0 var(--space-sm);font-size:var(--headline-size);">Foydalanuvchi kirish sahifasi</h2>
+      <div class="form-field">
+        <label for="lab1-user">Foydalanuvchi nomi (Username)</label>
+        <input type="text" id="lab1-user" class="carbon-input" value="test" placeholder="Masalan: test">
+      </div>
+      <div class="form-field">
+        <label for="lab1-pass">Parol (Password)</label>
+        <input type="password" id="lab1-pass" class="carbon-input" value="123456">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="submitLab1Login()">Tizimga kirish (POST /login)</button>
+    </div>`;
+  } else if (lab === 2) {
+    bodyHtml = `<div class="lab-card">
+      <h2 style="margin:0 0 var(--space-sm);font-size:var(--headline-size);">Administrator Kirish Portali</h2>
+      <p style="margin:0 0 var(--space-sm);font-size:0.8125rem;color:var(--on-surface-variant);">Backend SQL: <code>SELECT * FROM users WHERE username = '$user' AND password = '$pass'</code></p>
+      <div class="form-field">
+        <label for="lab2-user">Admin Login</label>
+        <input type="text" id="lab2-user" class="carbon-input" value="admin">
+      </div>
+      <div class="form-field">
+        <label for="lab2-pass">Admin Parol</label>
+        <input type="password" id="lab2-pass" class="carbon-input" value="test">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="submitLab2Admin()">Admin Kirish (POST /admin-login)</button>
+    </div>`;
+  } else if (lab === 3) {
+    bodyHtml = `<div class="lab-card">
+      <h2 style="margin:0 0 var(--space-xs);font-size:var(--headline-size);">Example Juice Shop — Do'kon va Buyurtmalar</h2>
+      <p style="margin:0 0 var(--space-sm);font-size:0.8125rem;color:var(--on-surface-variant);">Siz <strong>jasur (ID: 104)</strong> hisobi bilan kirgansiz. Quyidagi tugmalar orqali API so'rov yuboring va Proxy/Repeater'da ID larni o'zgartirib ko'ring.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-md);">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="triggerLab3Endpoint('/products/3')">Mahsulot #3 (/products/3)</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="triggerLab3Endpoint('/api/orders/104')">Mening buyurtmam (/api/orders/104)</button>
+      </div>
+      <div class="product-grid">
+        ${SIM_DB.products.map(function(p) {
+          return `<div class="product-tile">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="mono-label">${p.price}</span>
+            <span style="font-size:0.75rem;color:var(--on-surface-variant);">${escapeHtml(p.desc)}</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="triggerLab3Endpoint('/products/${p.id}')">Ko'rish</button>
+          </div>`;
+        }).join(``)}
+      </div>
+    </div>`;
+  } else if (lab === 4) {
+    bodyHtml = `<div class="lab-card">
+      <h2 style="margin:0 0 var(--space-sm);font-size:var(--headline-size);">Mahsulotlar Katalogi Qidiruvi</h2>
+      <div style="display:flex;gap:var(--space-sm);align-items:end;">
+        <div class="form-field" style="flex:1;margin:0;">
+          <label for="lab4-query">Qidiruv so'zi (GET /search?q=...)</label>
+          <input type="text" id="lab4-query" class="carbon-input" value="olma">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="submitLab4Search()">Qidirish</button>
+      </div>
+    </div>`;
+  }
+
+  vp.innerHTML = bannerHtml + noticeHtml + bodyHtml;
+}
+
+function submitLab1Login() {
+  const u = (document.getElementById(`lab1-user`) || {}).value || ``;
+  const p = (document.getElementById(`lab1-pass`) || {}).value || ``;
+  const bar = document.getElementById(`lab-url-bar`);
+  if (bar) bar.value = `https://example.com/login`;
+  const rawReq = `POST /login HTTP/2\nHost: example.com\nContent-Type: application/x-www-form-urlencoded\nUser-Agent: Mozilla/5.0 (LabBrowser/1.0)\n\nusername=${u}&password=${p}`;
+  sendThroughProxy(rawReq, `Proxy`, function(res) {
+    if (res.status === 200) {
+      appState.lastLabResult = { type: `success`, text: `Tizimga muvaffaqiyatli kirildi! (${res.timeMs} ms)` };
+    } else {
+      const m = res.resBody.match(/<div class="err">(.*?)<\/div>/);
+      appState.lastLabResult = { type: `error`, text: `${m ? m[1] : `Kirish xatosi`} (${res.status} • ${res.length} bayt • ${res.timeMs} ms)` };
+    }
+    renderLabViewport();
+  });
+}
+
+function submitLab2Admin() {
+  const u = (document.getElementById(`lab2-user`) || {}).value || ``;
+  const p = (document.getElementById(`lab2-pass`) || {}).value || ``;
+  const bar = document.getElementById(`lab-url-bar`);
+  if (bar) bar.value = `https://example.com/admin-login`;
+  const rawReq = `POST /admin-login HTTP/2\nHost: example.com\nContent-Type: application/x-www-form-urlencoded\nUser-Agent: Mozilla/5.0 (LabBrowser/1.0)\n\nusername=${u}&password=${p}`;
+  sendThroughProxy(rawReq, `Proxy`, function(res) {
+    if (res.status === 200) {
+      appState.lastLabResult = { type: `success`, text: `Administrator paneli ochildi!\n${res.resBody.replace(/<[^>]+>/g, ` `)}` };
+    } else {
+      appState.lastLabResult = { type: `error`, text: `HTTP ${res.status}: ${res.resBody.replace(/<[^>]+>/g, ``)}` };
+    }
+    renderLabViewport();
+  });
+}
+
+function triggerLab3Endpoint(path) {
+  const bar = document.getElementById(`lab-url-bar`);
+  if (bar) bar.value = `https://example.com${path}`;
+  const rawReq = `GET ${path} HTTP/2\nHost: example.com\nCookie: session=${appState.labSession.user}_${appState.labSession.userId}_xyz\nUser-Agent: Mozilla/5.0 (LabBrowser/1.0)\nAccept: application/json, text/html\n\n`;
+  sendThroughProxy(rawReq, `Proxy`, function(res) {
+    appState.lastLabResult = { type: res.status === 200 ? `info` : `error`, text: `${path} (${res.status}):\n${res.resBody}` };
+    renderLabViewport();
+  });
+}
+
+function submitLab4Search() {
+  const q = (document.getElementById(`lab4-query`) || {}).value || ``;
+  const encoded = encodeURIComponent(q);
+  const bar = document.getElementById(`lab-url-bar`);
+  if (bar) bar.value = `https://example.com/search?q=${encoded}`;
+  const rawReq = `GET /search?q=${encoded} HTTP/2\nHost: example.com\nUser-Agent: Mozilla/5.0 (LabBrowser/1.0)\n\n`;
+  sendThroughProxy(rawReq, `Proxy`, function(res) {
+    if (res.xssTriggered) {
+      appState.lastLabResult = { type: `xss`, text: `XSS payload muvaffaqiyatli bajarildi! (document.domain: example.com)` };
+    } else {
+      appState.lastLabResult = { type: `info`, text: `Qidiruv natijasi (${res.length} bayt): "${q}" uchun 2 ta mahsulot topildi.` };
+    }
+    renderLabViewport();
+  });
+}
+
+// =========================================================================
+// 10. KALI LINUX TERMINAL & GUIDE PANEL
+// =========================================================================
+function toggleGuidePanel() {
+  const gp = document.getElementById(`guide-panel`);
+  if (!gp) return;
+  appState.guideOpen = !appState.guideOpen;
+  gp.classList.toggle(`collapsed`, !appState.guideOpen);
+}
+
+function switchGuideTab(tab) {
+  appState.guideTab = tab;
+  document.getElementById(`gtab-walk`).classList.toggle(`active`, tab === `walk`);
+  document.getElementById(`gtab-remed`).classList.toggle(`active`, tab === `remed`);
+  renderGuidePanel();
+}
+
+function renderGuidePanel() {
+  const g = LAB_GUIDES[appState.activeLab];
+  const titleEl = document.getElementById(`guide-lab-title`);
+  const paneEl = document.getElementById(`guide-text-pane`);
+  const chipsEl = document.getElementById(`kali-preset-chips`);
+  if (titleEl) titleEl.textContent = `${g.title} — Darslik va Terminal`;
+  if (paneEl) paneEl.innerHTML = appState.guideTab === `walk` ? g.walkthrough : g.remediation;
+  if (chipsEl) {
+    chipsEl.innerHTML = g.commands.map(function(c, idx) {
+      return `<button type="button" class="cmd-chip" onclick="runPresetKali(${idx})">▶ ${escapeHtml(c.label)}</button>`;
+    }).join(``);
+  }
+}
+
+function runPresetKali(idx) {
+  const g = LAB_GUIDES[appState.activeLab];
+  const inp = document.getElementById(`kali-input`);
+  if (g && g.commands[idx] && inp) {
+    inp.value = g.commands[idx].cmd;
+    runKaliCommand();
+  }
+}
+
+function runKaliCommand() {
+  const inp = document.getElementById(`kali-input`);
+  const out = document.getElementById(`kali-output`);
+  if (!inp || !out) return;
+  const cmd = inp.value.trim();
+  if (!cmd) return;
+  inp.value = ``;
+
+  const appendLine = function(htmlLine) {
+    out.innerHTML += `${htmlLine}\n`;
+    out.scrollTop = out.scrollHeight;
+  };
+
+  appendLine(`<span class="term-cmd">kali@lab:~$</span> ${escapeHtml(cmd)}`);
+
+  if (cmd === `clear`) {
+    out.innerHTML = ``;
+    return;
+  }
+  if (cmd === `help`) {
+    appendLine(`Mavjud buyruqlar: curl, ffuf, hydra, nc (netcat), clear, help`);
+    return;
+  }
+  if (cmd.startsWith(`curl `)) {
+    const urlMatch = cmd.match(/https:\/\/example\.com([^\s"']*)/);
+    const path = urlMatch ? (urlMatch[1] || `/`) : `/`;
+    const dataMatch = cmd.match(/-d\s+"([^"]+)"/);
+    const method = dataMatch ? `POST` : `GET`;
+    const body = dataMatch ? dataMatch[1] : ``;
+    const rawReq = `${method} ${path} HTTP/2\nHost: example.com\nUser-Agent: curl/8.5.0\n${body ? `Content-Type: application/x-www-form-urlencoded\n` : ``}\n${body}`;
+    const res = evaluateLabRequest(rawReq, `Terminal`);
+    if (cmd.includes(`127.0.0.1:8080`)) {
+      appState.httpHistory.unshift({
+        id: appState.nextReqId++,
+        tool: `Terminal`,
+        host: `https://example.com`,
+        method,
+        url: path,
+        hasParams: Boolean(body || path.includes(`?`)),
+        status: res.status,
+        length: res.length,
+        mime: res.mime,
+        timeMs: res.timeMs,
+        rawReq,
+        rawRes: res.rawRes
+      });
+      renderHttpHistory();
+      renderLogger();
+      renderDashboard();
+      appendLine(`<span class="term-muted">[Proxy 127.0.0.1:8080 orqali Burp History'ga yozildi]</span>`);
+    }
+    appendLine(`<span class="${res.status === 200 ? `term-cmd` : `term-warn`}">HTTP/2 ${res.status} ${res.statusText} (${res.length} bayt, ${res.timeMs} ms)</span>`);
+    appendLine(escapeHtml(res.resBody.slice(0, 260)));
+    renderLabViewport();
+    return;
+  }
+  if (cmd.startsWith(`ffuf `)) {
+    appendLine(`<span class="term-muted">        /'___\\  /'___\\           /'___\\</span>\n<span class="term-muted">       /\\ \\__/ /\\ \\__/  __  __  /\\ \\__/</span>\n:: Method: ${cmd.includes(`POST`) ? `POST` : `GET`} :: URL: https://example.com :: Proxy: 127.0.0.1:8080`);
+    if (cmd.includes(`/login`)) {
+      appendLine(`guest                   [Status: 401, Size: 74, Words: 6, Duration: 41ms]`);
+      appendLine(`<span class="term-warn">carlos                  [Status: 401, Size: 91, Words: 8, Duration: 312ms] &lt;-- ANOMALIYA!</span>`);
+      appendLine(`<span class="term-warn">aziza                   [Status: 401, Size: 91, Words: 8, Duration: 298ms] &lt;-- ANOMALIYA!</span>`);
+    } else {
+      appendLine(`<span class="term-cmd">101                     [Status: 200, Size: 162, Owner: admin] &lt;-- IDOR!</span>`);
+      appendLine(`<span class="term-cmd">102                     [Status: 200, Size: 158, Owner: carlos]</span>`);
+      appendLine(`104                     [Status: 200, Size: 149, Owner: jasur]`);
+    }
+    return;
+  }
+  if (cmd.startsWith(`hydra `)) {
+    appendLine(`Hydra v9.5 starting... [DATA] max 16 tasks per 1 server`);
+    appendLine(`<span class="term-cmd">[443][https-post-form] host: example.com   login: carlos   password: cyber2026</span>`);
+    appendLine(`1 of 1 target successfully completed, 1 valid password found`);
+    return;
+  }
+  if (cmd.startsWith(`nc `) || cmd.includes(`| nc `)) {
+    appendLine(`Connection to example.com 443 port [tcp/https] succeeded!`);
+    appendLine(`<span class="term-warn">HTTP/1.1 500 Internal Server Error — SQLite syntax error near "'"</span>`);
+    return;
+  }
+  appendLine(`<span class="term-err">Buyruq topilmadi: ${escapeHtml(cmd)}. Yordam uchun 'help' yozing.</span>`);
+}
+
+// =========================================================================
+// 11. NAVIGATION & LAYOUT SWITCHERS
+// =========================================================================
+function switchBurpTab(tabName) {
+  appState.activeBurpTab = tabName;
+  document.querySelectorAll(`.burp-tab`).forEach(function(b) {
+    b.classList.toggle(`active`, b.dataset.burpTab === tabName);
+  });
+  document.querySelectorAll(`.burp-panel`).forEach(function(p) {
+    p.classList.toggle(`active`, p.id === `panel-${tabName}`);
+  });
+  if (tabName === `repeater`) renderRepeater();
+  else if (tabName === `target`) renderTargetTree();
+  else if (tabName === `dashboard`) renderDashboard();
+  else if (tabName === `logger`) renderLogger();
+  if (window.lucide) lucide.createIcons();
+}
+
+function switchProxySub(sub) {
+  appState.proxySub = sub;
+  document.querySelectorAll(`[data-proxy-sub]`).forEach(function(b) {
+    b.classList.toggle(`active`, b.dataset.proxySub === sub);
+  });
+  [`intercept`, `history`, `settings`].forEach(function(s) {
+    const el = document.getElementById(`proxy-sub-${s}`);
+    if (el) el.style.display = s === sub ? `flex` : `none`;
+  });
+}
+
+function switchTargetSub(sub) {
+  appState.targetSub = sub;
+  document.getElementById(`target-sub-sitemap`).classList.toggle(`active`, sub === `sitemap`);
+  document.getElementById(`target-sub-issues`).classList.toggle(`active`, sub === `issues`);
+  document.getElementById(`target-sitemap-view`).style.display = sub === `sitemap` ? `grid` : `none`;
+  document.getElementById(`target-issues-view`).style.display = sub === `issues` ? `flex` : `none`;
+}
+
+function switchIntruderSub(sub) {
+  appState.intruderSub = sub;
+  document.querySelectorAll(`[data-intr-sub]`).forEach(function(b) {
+    b.classList.toggle(`active`, b.dataset.intrSub === sub);
+  });
+  document.getElementById(`intr-sub-positions`).style.display = sub === `positions` ? `flex` : `none`;
+  document.getElementById(`intr-sub-payloads`).style.display = sub === `payloads` ? `flex` : `none`;
+  document.getElementById(`intr-sub-results`).style.display = sub === `results` ? `flex` : `none`;
+}
+
+function setLayoutMode(mode) {
+  appState.layoutMode = mode;
+  const wb = document.getElementById(`main-workbench`);
+  if (wb) {
+    wb.classList.remove(`mode-burp`, `mode-lab`);
+    if (mode === `burp`) wb.classList.add(`mode-burp`);
+    else if (mode === `lab`) wb.classList.add(`mode-lab`);
+  }
+  [`split`, `burp`, `lab`].forEach(function(m) {
+    const btn = document.getElementById(`view-${m}`);
+    if (btn) btn.classList.toggle(`active`, m === mode);
+  });
+}
+
+function resetSimulator(btn) {
+  if (btn && btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.querySelector(`span`).textContent = `Tasdiqlash?`;
+    setTimeout(function() {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.querySelector(`span`).textContent = `Tozalash`;
+      }
+    }, 3500);
+    return;
+  }
+  if (btn) {
+    btn.dataset.armed = `false`;
+    btn.querySelector(`span`).textContent = `Tozalash`;
+  }
+  appState.solvedLabs = [];
+  appState.httpHistory = [];
+  appState.issues = [];
+  appState.eventLog = [];
+  appState.intruderResults = [];
+  appState.pendingIntercept = null;
+  appState.nextReqId = 1;
+  appState.lastLabResult = null;
+  appState.labSession = { user: `jasur`, userId: 104, role: `customer` };
+  seedInitialTraffic();
+  saveAppState();
+  renderAll();
+}
+
+// =========================================================================
+// 12. STATE PERSISTENCE (notebookAppApi) & INITIALIZATION
+// =========================================================================
+function seedInitialTraffic() {
+  if (appState.httpHistory.length === 0) {
+    executeAndRecordRequest(`GET /products/3 HTTP/2\nHost: example.com\nCookie: session=jasur_104_xyz\nUser-Agent: Mozilla/5.0\n\n`, `Proxy`);
+    logEvent(`Burp Proxy 127.0.0.1:8080 ishga tushirildi.`);
+  }
+}
+
+async function saveAppState() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+  try {
+    const compactHistory = appState.httpHistory.slice(0, 35);
+    await window.notebookAppApi.setAppState({
+      activeLab: appState.activeLab,
+      solvedLabs: appState.solvedLabs,
+      layoutMode: appState.layoutMode,
+      activeBurpTab: appState.activeBurpTab,
+      httpHistory: compactHistory,
+      issues: appState.issues.slice(0, 20),
+      repeaterTabs: appState.repeaterTabs.slice(0, 5),
+      activeRepeaterTabId: appState.activeRepeaterTabId,
+      nextReqId: appState.nextReqId
+    });
+  } catch (e) {
+    // Graceful no-op
+  }
+}
+
+function renderAll() {
+  renderLabHeaderPills();
+  renderLabViewport();
+  renderGuidePanel();
+  updateInterceptUI();
+  renderHttpHistory();
+  renderRepeater();
+  renderIntruderResults();
+  renderTargetTree();
+  renderLogger();
+  renderDashboard();
+  if (window.lucide) lucide.createIcons();
+}
+
+async function initApp() {
+  loadIntruderPreset(`lab1_user`);
+  const termOut = document.getElementById(`kali-output`);
+  if (termOut) {
+    termOut.innerHTML = `<span class="term-muted">Kali Linux Security Lab v2026.4 — Yordam uchun 'help' yozing yoki yuqoridagi tezkor buyruqlarni bosing.</span>\n`;
+  }
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved) {
+        if (saved.activeLab) appState.activeLab = saved.activeLab;
+        if (Array.isArray(saved.solvedLabs)) appState.solvedLabs = saved.solvedLabs;
+        if (saved.layoutMode) appState.layoutMode = saved.layoutMode;
+        if (saved.activeBurpTab) appState.activeBurpTab = saved.activeBurpTab;
+        if (Array.isArray(saved.httpHistory)) appState.httpHistory = saved.httpHistory;
+        if (Array.isArray(saved.issues)) appState.issues = saved.issues;
+        if (Array.isArray(saved.repeaterTabs) && saved.repeaterTabs.length) appState.repeaterTabs = saved.repeaterTabs;
+        if (saved.activeRepeaterTabId) appState.activeRepeaterTabId = saved.activeRepeaterTabId;
+        if (saved.nextReqId) appState.nextReqId = saved.nextReqId;
+      }
+    } catch (e) {
+      // Proceed with default state
+    }
+  }
+
+  seedInitialTraffic();
+  setLayoutMode(appState.layoutMode);
+  switchBurpTab(appState.activeBurpTab);
+  selectLab(appState.activeLab);
+  renderAll();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>

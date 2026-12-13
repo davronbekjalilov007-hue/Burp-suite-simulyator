@@ -1,0 +1,3250 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Burp Suite Amaliy Akademiyasi — Noldan Laboratoriyagacha</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared semantic & state tokens */
+      --primary-hover: #0353e9;
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #735600;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+      --diff-add-bg: #defbe6;
+      --diff-del-bg: #fff1f1;
+      --diff-mod-bg: #fcf4d6;
+      --highlight-bg: #edf5ff;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.45rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .section-heading strong { font-weight: 600; }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: var(--space-lg) 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+    }
+
+    .prose-muted {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md);
+    }
+
+    code, .inline-code {
+      font-family: var(--font-label);
+      font-size: 0.88em;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+    }
+
+    kbd {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      padding: 0.1em 0.45em;
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      display: inline-block;
+    }
+
+    /* Header & Progress KPI Tiles */
+    .academy-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-helper {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-container-high);
+      margin-top: var(--space-xs);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Quick Chapter Index */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .nav-jump {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-jump:hover {
+      background: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+    .nav-jump.is-done {
+      border-bottom-color: var(--tertiary);
+    }
+    .nav-jump-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sections */
+    .chapter-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-sm);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag--success {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag--warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: 1px solid transparent;
+      border-radius: 0;
+      cursor: pointer;
+      font-weight: 400;
+      font-size: 0.9375rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn--secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--highlight-bg);
+    }
+    .btn--ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn--danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Carbon Layers & Notifications */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .layer .layer-inner {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    .notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .notice--success { border-left-color: var(--tertiary); background: var(--positive-container); }
+    .notice--warning { border-left-color: var(--warning); background: var(--warning-container); }
+    .notice--error { border-left-color: var(--error); background: var(--error-container); }
+
+    .notice-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Asymmetrical Content Layouts */
+    .split-guide {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-equal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    tbody tr.is-clickable {
+      cursor: pointer;
+    }
+    tbody tr.is-clickable:hover {
+      background: var(--surface-container-high);
+    }
+    tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inputs & Form controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 40px;
+    }
+    .select-ctrl {
+      padding-right: var(--space-xl);
+    }
+    .textarea-ctrl {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      min-height: 170px;
+      resize: vertical;
+      border: 1px solid var(--outline-variant);
+      border-bottom: var(--field-rule);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+
+    /* Step List */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-top: var(--rule);
+      align-items: start;
+    }
+    .step-item:first-child { border-top: 0; padding-top: 0; }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      width: 32px;
+      height: 32px;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-num.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Burp UI Simulator Chrome */
+    .burp-bench {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      container-type: inline-size;
+    }
+    .burp-topbar {
+      background: var(--background);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .burp-tabstrip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-high);
+      border-bottom: var(--rule);
+      padding: 0 var(--space-sm);
+    }
+    .burp-tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+    .burp-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .burp-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      background: var(--background);
+      border-bottom: var(--indicator);
+    }
+
+    .burp-substrip {
+      background: var(--background);
+      border-bottom: var(--rule);
+      padding: 0 var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .burp-subtab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-xs) var(--space-md);
+      min-height: 40px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .burp-subtab.is-active {
+      color: var(--primary);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .burp-workspace {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .http-pane {
+      background: var(--background);
+      border: var(--rule);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .http-pane-head {
+      background: var(--surface-container-high);
+      padding: var(--space-xs) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .http-code {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      padding: var(--space-md);
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Task / Mission Box */
+    .mission-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .mission-box.is-completed {
+      border-left-color: var(--tertiary);
+    }
+    .mission-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .hint-drawer {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--outline);
+      font-size: 0.9375rem;
+      display: none;
+    }
+    .hint-drawer.is-open { display: block; }
+
+    /* Anatomy Interactive Map */
+    .anatomy-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .anatomy-wireframe {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      display: grid;
+    }
+    .anatomy-node {
+      border: 1px dashed var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 40px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-family: var(--font-label);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .anatomy-node:hover { background: var(--surface-container-high); }
+    .anatomy-node.is-selected {
+      background: var(--primary-container);
+      border: 1px solid var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Diff highlighting in Comparer */
+    .diff-line {
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diff-line--added { background: var(--diff-add-bg); border-left: 3px solid var(--tertiary); }
+    .diff-line--removed { background: var(--diff-del-bg); border-left: 3px solid var(--error); }
+    .diff-line--modified { background: var(--diff-mod-bg); border-left: 3px solid var(--warning); }
+
+    /* SVG Diagram interactivity */
+    .svg-box {
+      width: 100%;
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .svg-node { cursor: pointer; }
+    .svg-node rect { transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out); }
+    .svg-node:hover rect { stroke: var(--primary); stroke-width: 2; }
+
+    /* Container Queries for Burp Benches */
+    @container (max-width: 720px) {
+      .split-equal { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md) var(--space-sm) var(--space-2xl); gap: var(--space-xl); }
+      .split-guide, .split-equal, .anatomy-shell { grid-template-columns: 1fr; }
+      .btn { width: 100%; justify-content: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header class="academy-header">
+      <div>
+        <span class="mono-label">BURP SUITE AMALIY AKADEMIYASI · INTERAKTIV QO‘LLANMA</span>
+        <h1 class="display-title">Burp Suite <strong>noldan amaliy o‘quv platformasi</strong></h1>
+        <p class="prose-muted">
+          Bu platforma Burp Suite dasturini mutlaqo noldan boshlab o‘rganish, har bir tugma qayerda joylashgani va nima qilishini tushunish hamda laboratoriya topshiriqlarini mustaqil yechish uchun yaratilgan. Har bir bo‘limda nazariya va jonli interaktiv simulyator yonma-yon berilgan.
+        </p>
+      </div>
+
+      <!-- KPI Progress Strip -->
+      <div class="kpi-grid" aria-label="O‘quv jarayoni ko‘rsatkichlari">
+        <div class="kpi-tile is-primary">
+          <span class="mono-label">TUGALLANGAN TOPSHIRIQLAR</span>
+          <div class="kpi-value" id="kpi-tasks">0 / 9</div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="kpi-progress-bar"></div>
+          </div>
+          <span class="kpi-helper" id="kpi-status-text">Boshlash uchun 1-bo‘limga o‘ting</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="mono-label">O‘ZLASHTIRILGAN VOSITALAR</span>
+          <div class="kpi-value" id="kpi-tools">0 / 7</div>
+          <span class="kpi-helper">Proxy, History, Inspector, Repeater, Intruder, Decoder, Comparer</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="mono-label">ASOSIY KLAVIATURA YORLIQLARI</span>
+          <div class="kpi-value">Ctrl+R · Ctrl+I</div>
+          <span class="kpi-helper">Repeater va Intruder’ga tezkor yuborish</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="mono-label">LABORATORIYA TAYYORLIGI</span>
+          <div class="kpi-value" id="kpi-percent">0%</div>
+          <span class="kpi-helper">Progress avtomatik saqlab boriladi</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn--primary" onclick="scrollToSection('sec-0')">
+          O‘qishni boshlash
+        </button>
+        <button type="button" class="btn btn--secondary" onclick="exportProgressReport()">
+          O‘quv hisobotini yuklash (.txt)
+        </button>
+        <button type="button" class="btn btn--ghost" id="btn-reset-progress" onclick="handleResetProgress(this)">
+          Natijalarni tozalash
+        </button>
+      </div>
+
+      <div id="global-feedback" class="notice" style="display: none;" aria-live="polite"></div>
+    </header>
+
+    <!-- CHAPTER INDEX -->
+    <nav class="chapter-nav" aria-label="Akademiya bo‘limlari">
+      <button type="button" class="nav-jump" data-nav="sec-0" onclick="scrollToSection('sec-0')">
+        <span class="nav-jump-num">00</span> Kirish va Ishlash Tamoyili
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-1" onclick="scrollToSection('sec-1')">
+        <span class="nav-jump-num">01</span> Interfeys Xaritasi
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-2" onclick="scrollToSection('sec-2')">
+        <span class="nav-jump-num">02</span> Proxy va Intercept
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-3" onclick="scrollToSection('sec-3')">
+        <span class="nav-jump-num">03</span> HTTP History va Inspector
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-4" onclick="scrollToSection('sec-4')">
+        <span class="nav-jump-num">04</span> Repeater (Ctrl+R)
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-5" onclick="scrollToSection('sec-5')">
+        <span class="nav-jump-num">05</span> Intruder (Ctrl+I)
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-6" onclick="scrollToSection('sec-6')">
+        <span class="nav-jump-num">06</span> Decoder va Comparer
+      </button>
+      <button type="button" class="nav-jump" data-nav="sec-7" onclick="scrollToSection('sec-7')">
+        <span class="nav-jump-num">07</span> Yakuniy Laboratoriya Missiyasi
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         SECTION 0: KIRISH VA BURP SUITE ISHLASH TAMOYILI
+         ========================================================= -->
+    <section id="sec-0" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">00-MODUL · ASOSIY TUSHUNCHA</span>
+          <h2 class="section-heading">Burp Suite qanday ishlaydi va <strong>nega laboratoriyalarda kerak?</strong></h2>
+        </div>
+        <span class="tag">Nazariya · 2 daqiqa</span>
+      </div>
+
+      <div class="split-guide">
+        <div>
+          <p class="prose">
+            Oddiy holatda brauzeringiz to‘g‘ridan-to‘g‘ri veb-serverga so‘rov yuboradi va javobni ekranga chiqaradi. Siz brauzer orqali faqat sahifadagi tugmalarni bosa olasiz — yashirin parametrlarni, HTTP sarlavhalarni (headers) yoki fonda ketayotgan JSON so‘rovlarni o‘zgartira olmaysiz.
+          </p>
+          <p class="prose">
+            <strong>Burp Suite</strong> — brauzeringiz va veb-server o‘rtasiga joylashib oladigan maxsus vositachi (<strong>HTTP Proxy</strong>). Brauzerdan chiqqan har bir so‘rov avval Burp Suite’dan o‘tadi. Shu sababli siz so‘rovni to‘xtatib ko‘rishingiz, ichidagi ma’lumotni o‘zgartirishingiz va serverga qayta-qayta yuborishingiz mumkin.
+          </p>
+
+          <div class="notice notice--warning">
+            <span class="notice-title">Xavfsizlik va qonuniy foydalanish eslatmasi (PortSwigger hujjatlaridan)</span>
+            <span class="prose-muted" style="margin:0;">
+              Burp Suite zaif tizimlarga zarar yetkazishi mumkin bo‘lgan test funksiyalarini o‘z ichiga oladi. Dasturni faqat o‘zingizga tegishli test muhitlarida, <strong>OWASP Juice Shop</strong> yoki <strong>PortSwigger Web Security Academy</strong> kabi o‘quv laboratoriyalarida hamda tizim egasining rasmiy ruxsati bilan ishlating.
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive SVG Data Flow Schematic -->
+        <div class="layer">
+          <span class="mono-label">INTERAKTIV SXEMA · QISMNI BOSIB BATAFSIL KO‘RING</span>
+          <div class="svg-box">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240" width="100%" aria-hidden="true">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+                </marker>
+                <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface-variant)"/>
+                </marker>
+              </defs>
+
+              <!-- Browser -->
+              <g class="svg-node" onclick="explainFlowNode('browser')">
+                <rect x="12" y="70" width="120" height="72" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                <text x="72" y="100" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Brauzer</text>
+                <text x="72" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">PortSwigger Chromium</text>
+              </g>
+
+              <!-- Arrows Browser <-> Burp Proxy -->
+              <line x1="132" y1="95" x2="195" y2="95" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+              <line x1="195" y1="120" x2="132" y2="120" stroke="var(--on-surface-variant)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-gray)"/>
+              <text x="163" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--primary)">127.0.0.1:8080</text>
+
+              <!-- Burp Proxy Hub -->
+              <g class="svg-node" onclick="explainFlowNode('proxy')">
+                <rect x="200" y="34" width="145" height="108" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                <text x="272" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--primary)">BURP SUITE</text>
+                <text x="272" y="80" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">Proxy / Intercept</text>
+                <text x="272" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface)">HTTP History</text>
+                <text x="272" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface)">Inspector</text>
+              </g>
+
+              <!-- Sub tools below Proxy -->
+              <line x1="272" y1="142" x2="272" y2="172" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+              <g class="svg-node" onclick="explainFlowNode('tools')">
+                <rect x="176" y="176" width="192" height="48" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                <text x="272" y="197" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Repeater · Intruder · Decoder</text>
+                <text x="272" y="213" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">Ctrl+R / Ctrl+I orqali tahlil</text>
+              </g>
+
+              <!-- Arrows Burp <-> Server -->
+              <line x1="345" y1="95" x2="408" y2="95" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+              <line x1="408" y1="120" x2="345" y2="120" stroke="var(--on-surface-variant)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-gray)"/>
+
+              <!-- Target Server -->
+              <g class="svg-node" onclick="explainFlowNode('server')">
+                <rect x="412" y="70" width="116" height="72" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+                <text x="470" y="100" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">Veb-server</text>
+                <text x="470" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">Juice Shop / Lab</text>
+              </g>
+            </svg>
+          </div>
+          <div id="flow-detail" class="layer-white">
+            <span class="mono-label">TAVSIF</span>
+            <p style="margin: var(--space-xs) 0 0;">Yuqoridagi sxemadagi istalgan blokni (Brauzer, Burp Suite, Repeater/Intruder yoki Veb-server) bosing.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Source Grounded Comparison Table -->
+      <div>
+        <h3 class="sub-heading">Burp Suite nashrlari va o‘quv laboratoriyalari haqida</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nashr / Platforma</th>
+                <th>Asosiy vazifasi</th>
+                <th>Laboratoriya uchun ahamiyati</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Burp Suite Community Edition</strong></td>
+                <td>Bepul qo‘lda testlash to‘plami (Proxy, Repeater, Decoder, Comparer, cheklangan Intruder)</td>
+                <td>Barcha o‘quv laboratoriyalari va PortSwigger Web Security Academy mashqlarini yechish uchun to‘liq yetarli.</td>
+              </tr>
+              <tr>
+                <td><strong>Burp Suite Professional</strong></td>
+                <td>To‘liq pentesting vositasi: avtomatik Burp Scanner, cheksiz Intruder, Burp Collaborator, BApp Store (Extensions, Bambdas, BChecks)</td>
+                <td>Katta hajmdagi fuzzing (Intruder tezligi) va avtomatik skanerlashda vaqtni tejaydi.</td>
+              </tr>
+              <tr>
+                <td><strong>Burp Suite DAST &amp; Burp AT</strong></td>
+                <td>Korporativ CI/CD skanerlash (DAST) va pentesterga yordam beruvchi agentli AI (Burp AT)</td>
+                <td>Jamoada avtomatlashtirilgan DevSecOps xavfsizlik tekshiruvlarida qo‘llaniladi.</td>
+              </tr>
+              <tr>
+                <td><strong>OWASP Juice Shop (v20.2.0)</strong></td>
+                <td>OWASP Top Ten zaifliklarini jamlagan zamonaviy (TypeScript, Node.js, Express, Angular) o‘quv veb-ilovasi</td>
+                <td>REST API va JavaScript-og‘ir ilovalarda Burp Proxy va Repeater’ni mashq qilish uchun eng yaxshi poligon.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 1: INTERFEYS XARITASI (ANATOMY)
+         ========================================================= -->
+    <section id="sec-1" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">01-MODUL · INTERFEYS ANATOMIYASI</span>
+          <h2 class="section-heading">Har bir tugma va yorliq <strong>qayerda joylashgan?</strong></h2>
+        </div>
+        <span class="tag" id="status-task-anatomy">Topshiriq 1 kutilmoqda</span>
+      </div>
+
+      <p class="prose">
+        Yangi o‘rganuvchilar uchun eng qiyin qism — dastur oynasida ko‘plab yorliqlar (tabs) orasida adashib qolish. Quyidagi interaktiv Burp Suite oynasi maketida istalgan tugma yoki bo‘limni bosing: o‘ng tomonda uning aniq vazifasi va qachon ishlatilishi ko‘rsatiladi.
+      </p>
+
+      <div class="anatomy-shell">
+        <!-- Mock Burp Suite Wireframe -->
+        <div class="anatomy-wireframe">
+          <div style="background: var(--surface-container-high); padding: var(--space-xs) var(--space-md); border-bottom: var(--rule); display: flex; justify-content: space-between; align-items: center;">
+            <span class="mono-label" style="color: var(--on-surface);">BURP SUITE INTERFEYSI MAKETI (BOSIB KO‘RING)</span>
+            <span class="mono-label">127.0.0.1:8080</span>
+          </div>
+
+          <!-- Top Level Tabs -->
+          <div style="padding: var(--space-sm); border-bottom: var(--rule); display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            <button type="button" class="anatomy-node" data-node="dashboard" onclick="selectAnatomyNode('dashboard')">Dashboard</button>
+            <button type="button" class="anatomy-node" data-node="target" onclick="selectAnatomyNode('target')">Target</button>
+            <button type="button" class="anatomy-node is-selected" data-node="proxy" onclick="selectAnatomyNode('proxy')">Proxy</button>
+            <button type="button" class="anatomy-node" data-node="intruder" onclick="selectAnatomyNode('intruder')">Intruder</button>
+            <button type="button" class="anatomy-node" data-node="repeater" onclick="selectAnatomyNode('repeater')">Repeater</button>
+            <button type="button" class="anatomy-node" data-node="decoder" onclick="selectAnatomyNode('decoder')">Decoder</button>
+            <button type="button" class="anatomy-node" data-node="comparer" onclick="selectAnatomyNode('comparer')">Comparer</button>
+            <button type="button" class="anatomy-node" data-node="extensions" onclick="selectAnatomyNode('extensions')">Extensions</button>
+          </div>
+
+          <!-- Sub-tabs under Proxy -->
+          <div style="padding: var(--space-sm); border-bottom: var(--rule); background: var(--surface-container-low); display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            <button type="button" class="anatomy-node" data-node="sub-intercept" onclick="selectAnatomyNode('sub-intercept')">Intercept</button>
+            <button type="button" class="anatomy-node" data-node="sub-history" onclick="selectAnatomyNode('sub-history')">HTTP history</button>
+            <button type="button" class="anatomy-node" data-node="sub-settings" onclick="selectAnatomyNode('sub-settings')">Proxy settings</button>
+          </div>
+
+          <!-- Inside Intercept & Inspector Layout -->
+          <div style="padding: var(--space-md); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-sm);">
+            <div style="display: grid; gap: var(--space-sm);">
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+                <button type="button" class="anatomy-node" data-node="btn-forward" onclick="selectAnatomyNode('btn-forward')">Forward</button>
+                <button type="button" class="anatomy-node" data-node="btn-drop" onclick="selectAnatomyNode('btn-drop')">Drop</button>
+                <button type="button" class="anatomy-node" data-node="btn-intercept" onclick="selectAnatomyNode('btn-intercept')">Intercept is on/off</button>
+                <button type="button" class="anatomy-node" data-node="btn-browser" onclick="selectAnatomyNode('btn-browser')">Open browser</button>
+              </div>
+              <div style="border: 1px solid var(--outline-variant); padding: var(--space-sm); font-family: var(--font-label); font-size: 0.75rem; color: var(--on-surface-variant);">
+                GET /api/products?id=1 HTTP/1.1<br>
+                Host: lab.example.com<br>
+                Cookie: session=abc123<br><br>
+                <span style="color: var(--primary);">[O‘ng tugma -&gt; Send to Repeater (Ctrl+R)]</span>
+              </div>
+            </div>
+
+            <button type="button" class="anatomy-node" style="flex-direction: column; justify-content: center; text-align: center; min-height: 120px;" data-node="inspector" onclick="selectAnatomyNode('inspector')">
+              <strong>Inspector</strong>
+              <span style="font-size: 0.72rem; color: var(--on-surface-variant);">O‘ng chetki panel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Adjacent Detail Panel -->
+        <div class="layer" id="anatomy-detail-panel">
+          <span class="mono-label">TANLANGAN ELEMENT TAVSIFI</span>
+          <h3 class="sub-heading" id="anatomy-title" style="margin: 0;">Proxy (Asosiy yorliq)</h3>
+          <div style="display: grid; gap: var(--space-sm);">
+            <div>
+              <span class="mono-label">QAYERDA JOYLASHGAN?</span>
+              <p id="anatomy-where" style="margin: var(--space-xs) 0 0;">Yuqori asosiy menyu qatorida, chapdan uchinchi yorliq.</p>
+            </div>
+            <div>
+              <span class="mono-label">QACHON BOSILADI?</span>
+              <p id="anatomy-when" style="margin: var(--space-xs) 0 0;">Laboratoriyani boshlaganda brauzerni ochish, trafikni ushlash yoki o‘tgan so‘rovlar ro‘yxatini ko‘rish uchun.</p>
+            </div>
+            <div>
+              <span class="mono-label">NIMA QILADI?</span>
+              <p id="anatomy-what" style="margin: var(--space-xs) 0 0;">Brauzer va server o‘rtasidagi barcha HTTP/HTTPS so‘rovlarni qayd qiladi va ularni boshqarish imkonini beradi.</p>
+            </div>
+            <div>
+              <span class="mono-label">TEZKOR TUGMA (SHORTCUT)</span>
+              <p id="anatomy-shortcut" style="margin: var(--space-xs) 0 0; font-family: var(--font-label);">Ctrl+Shift+P</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task 1: Anatomy Mini-Challenge -->
+      <div class="mission-box" id="mission-anatomy">
+        <div class="mission-header">
+          <span class="mono-label" style="color: var(--primary);">1-TOPSHIRIQ · INTERFEYSDA MO‘LJAL OLISH</span>
+          <span class="tag" id="badge-anatomy">3 ta savol</span>
+        </div>
+        <p style="margin: 0;" id="anatomy-quiz-prompt">
+          <strong>1/3-savol:</strong> So‘rovni serverga bir necha marta tahrirlab qayta yuborish uchun yuqoridagi maketdan qaysi asosiy yorliqni bosish kerak?
+        </p>
+        <div class="controls-row">
+          <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-anatomy')">Maslahat ko‘rish</button>
+          <span id="anatomy-quiz-feedback" style="font-size: 0.875rem;"></span>
+        </div>
+        <div class="hint-drawer" id="hint-anatomy">
+          Yuqori menyu qatoridan "Takrorlovchi" ma’nosini beruvchi <strong>Repeater</strong> tugmasini topib bosing.
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: PROXY VA INTERCEPT
+         ========================================================= -->
+    <section id="sec-2" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">02-MODUL · TRAFIKNI USHLASH</span>
+          <h2 class="section-heading">Proxy va Intercept: <strong>so‘rovni yo‘lda to‘xtatib o‘zgartirish</strong></h2>
+        </div>
+        <span class="tag" id="status-task-proxy">Topshiriq 2 kutilmoqda</span>
+      </div>
+
+      <div class="split-guide">
+        <div>
+          <p class="prose">
+            <strong>Proxy → Intercept</strong> bo‘limi so‘rov serverga yetib bormasidan oldin uni "muzlatib" qo‘yish imkonini beradi. Laboratoriyalarda mijoz tomonidagi (client-side) cheklovlarni — masalan, narxni, rol nomini yoki yashirin maydonlarni aylanib o‘tishda eng birinchi ishlatiladigan vosita shu.
+          </p>
+          <ul class="step-list">
+            <li class="step-item">
+              <span class="step-num is-active">1</span>
+              <div>
+                <strong>Open browser</strong> — <code>Proxy → Intercept</code> ichidagi bu tugma Burp’ga ulangan tayyor Chromium brauzerini ochadi. SSL sertifikat yoki proksi sozlash shart emas.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Intercept is off / on</strong> — Odatda <code>Intercept is off</code> holatida saytni bemalol kezib chiqing. Aynan kerakli tugmani (masalan, "Savatga qo‘shish" yoki "Login") bosishdan oldin uni <code>Intercept is on</code> holatiga o‘tkazing.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Tahrirlash va Forward</strong> — So‘rov matni ekranda paydo bo‘lganda kerakli qiymatni qo‘lda o‘zgartiring va serverga jo‘natish uchun <code>Forward</code> tugmasini bosing. Agar so‘rov keraksiz bo‘lsa, <code>Drop</code> bilan bekor qiling.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="notice">
+          <span class="notice-title">Eng ko‘p uchraydigan xato</span>
+          <span class="prose-muted" style="margin: 0;">
+            Agar brauzer sahifani uzoq yuklab, "aylanib" turaversa — demak <code>Intercept is on</code> yoqilgan va Burp sizdan <code>Forward</code> tugmasini bosishni kutmoqda! Saytni oddiy ko‘rish uchun Intercept’ni o‘chirib qo‘ying.
+          </span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PROXY SIMULATOR -->
+      <div class="burp-bench">
+        <div class="burp-topbar">
+          <div>
+            <span class="mono-label">JONLI SIMULYATOR · PROXY VA INTERCEPT</span>
+            <strong>Brauzer ↔ Burp Proxy aloqasi</strong>
+          </div>
+          <span class="tag tag--neutral" id="proxy-sim-state">Holat: Kutilmoqda</span>
+        </div>
+
+        <div class="burp-workspace">
+          <div class="split-equal">
+            <!-- Mini Browser -->
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">BURP BRAUZERI (juiceshop.local)</span>
+                <span class="tag tag--neutral">127.0.0.1:8080</span>
+              </div>
+              <div style="padding: var(--space-md); display: grid; gap: var(--space-md);">
+                <div class="layer-white" style="display: grid; gap: var(--space-xs);">
+                  <span class="mono-label">MAHSULOT KARTASI · OWASP JUICE SHOP NAMUNASI</span>
+                  <strong style="font-size: 1.0625rem;">Maxsus Olma Sharbati (1000 ml)</strong>
+                  <span style="font-family: var(--font-label); font-size: 1.25rem; color: var(--primary);">$100.00</span>
+                  <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+                    Hamyoningizda bor-yo‘g‘i $5 bor. Server narxni tekshirmasdan brauzerdan kelgan <code>price</code> qiymatiga ishonadimi?
+                  </p>
+                  <div style="padding-top: var(--space-sm);">
+                    <button type="button" class="btn btn--primary btn--compact" id="btn-browser-buy" onclick="triggerBrowserBuy()">
+                      Savatga qo‘shish ($100)
+                    </button>
+                  </div>
+                </div>
+
+                <div class="layer" style="padding: var(--space-md);">
+                  <span class="mono-label">BRAUZER NATIJASI</span>
+                  <div id="browser-result" style="font-size: 0.9375rem;">
+                    Hali so‘rov yuborilmadi. Tugmani bosib ko‘ring.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Burp Intercept Panel -->
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">BURP SUITE · PROXY → INTERCEPT</span>
+                <div class="controls-row">
+                  <button type="button" class="btn btn--secondary btn--compact" id="btn-toggle-intercept" onclick="toggleInterceptMode()">
+                    Intercept is off
+                  </button>
+                  <button type="button" class="btn btn--primary btn--compact" id="btn-proxy-forward" onclick="proxyForward()" disabled>
+                    Forward
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--compact" id="btn-proxy-drop" onclick="proxyDrop()" disabled>
+                    Drop
+                  </button>
+                </div>
+              </div>
+              <div style="padding: var(--space-md); display: grid; gap: var(--space-sm);">
+                <div class="field-group">
+                  <label class="field-label" for="proxy-raw-editor">Ushlab qolingan HTTP so‘rov (Raw)</label>
+                  <textarea id="proxy-raw-editor" class="textarea-ctrl" readonly></textarea>
+                </div>
+                <span style="font-size: 0.8125rem; color: var(--on-surface-variant);" id="proxy-helper-note">
+                  <code>Intercept is off</code> holatida so‘rovlar to‘xtamasdan serverga o‘tadi. Uni yoqib, brauzerdagi tugmani bosing.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mission 2 -->
+          <div class="mission-box" id="mission-proxy">
+            <div class="mission-header">
+              <span class="mono-label" style="color: var(--primary);">2-TOPSHIRIQ · NARXNI INTERCEPT ORQALI O‘ZGARTIRISH</span>
+              <span class="tag" id="badge-proxy">Amaliy mashq</span>
+            </div>
+            <p style="margin: 0;">
+              <strong>Vazifa:</strong> 1) <code>Intercept is off</code> tugmasini bosib <code>Intercept is on</code> holatiga o‘tkazing. 2) Chapdagi brauzerda <strong>Savatga qo‘shish ($100)</strong> tugmasini bosing. 3) O‘ng oynadagi JSON ichidan <code>"price": 100</code> ni <code>"price": 1</code> ga o‘zgartiring va <strong>Forward</strong> tugmasini bosing.
+            </p>
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-proxy')">Maslahat ko‘rish</button>
+              <span id="proxy-mission-feedback" style="font-size: 0.875rem;"></span>
+            </div>
+            <div class="hint-drawer" id="hint-proxy">
+              So‘rov oxiridagi <code>{"productId":14,"quantity":1,"price":100}</code> qatorida <code>100</code> raqamini o‘chirib <code>1</code> yozing, so‘ng yuqoridagi ko‘k <strong>Forward</strong> tugmasini bosing.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: HTTP HISTORY VA INSPECTOR
+         ========================================================= -->
+    <section id="sec-3" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">03-MODUL · ARXIV VA PARAMETR TAHLILI</span>
+          <h2 class="section-heading">HTTP History va Inspector: <strong>barcha so‘rovlarni tartibga solish</strong></h2>
+        </div>
+        <span class="tag" id="status-task-history">Topshiriq 3 kutilmoqda</span>
+      </div>
+
+      <p class="prose">
+        Tajribali pentesterlar <code>Intercept</code> dan kam foydalanadi — ular saytda oddiy foydalanuvchi kabi aylanib chiqishadi, barcha so‘rovlar esa avtomatik ravishda <strong>Proxy → HTTP history</strong> jadvaliga yoziladi. Jadval o‘ng chetidagi <strong>Inspector</strong> paneli esa tanlangan so‘rov ichidagi parametr, cookie va sarlavhalarni qulay jadvalga ajratib beradi.
+      </p>
+
+      <div class="burp-bench">
+        <div class="burp-topbar">
+          <div>
+            <span class="mono-label">JONLI SIMULYATOR · HTTP HISTORY + INSPECTOR</span>
+            <strong>So‘rovlarni filtrlash va Inspector orqali o‘qish</strong>
+          </div>
+          <div class="controls-row">
+            <label style="display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 0.8125rem; cursor: pointer;">
+              <input type="checkbox" id="flt-hide-static" onchange="renderHistoryTable()">
+              Rasm/CSS fayllarni yashirish
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 0.8125rem; cursor: pointer;">
+              <input type="checkbox" id="flt-only-params" onchange="renderHistoryTable()">
+              Faqat parametrli (Params)
+            </label>
+            <div class="field-group" style="min-width: 150px;">
+              <label class="field-label" for="flt-status">Status kodi</label>
+              <select id="flt-status" class="select-ctrl" style="min-height: 36px; padding-top: var(--space-xs); padding-bottom: var(--space-xs);" onchange="renderHistoryTable()">
+                <option value="all">Barchasi</option>
+                <option value="200">200 OK</option>
+                <option value="403">403 Forbidden</option>
+                <option value="401">401 Unauthorized</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="burp-workspace">
+          <!-- History Table -->
+          <div class="table-wrap" style="background: var(--background);">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Host</th>
+                  <th>Method</th>
+                  <th>URL</th>
+                  <th>Params</th>
+                  <th class="num-col">Status</th>
+                  <th class="num-col">Length</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Selected Row: Request/Response + Inspector -->
+          <div class="split-guide" style="gap: var(--space-md);">
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">TANLANGAN SO‘ROV VA JAVOB (RAW)</span>
+                <span class="tag tag--neutral" id="history-selected-label">Qator tanlang</span>
+              </div>
+              <pre class="http-code" id="history-raw-view" style="min-height: 190px;">Jadvaldan biror qatorni bosing…</pre>
+            </div>
+
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">INSPECTOR (O‘NG PANEL)</span>
+                <span class="tag">Avtomatik tahlil</span>
+              </div>
+              <div id="inspector-body" style="padding: var(--space-md); display: grid; gap: var(--space-sm); font-size: 0.875rem;">
+                <p style="margin: 0; color: var(--on-surface-variant);">
+                  So‘rov tanlanganda bu yerda <strong>Query Parameters</strong>, <strong>Request Headers</strong> va <strong>Cookies</strong> alohida ajratib ko‘rsatiladi.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mission 3 -->
+          <div class="mission-box" id="mission-history">
+            <div class="mission-header">
+              <span class="mono-label" style="color: var(--primary);">3-TOPSHIRIQ · YASHIRIN ENDPOINTNI FILTR BILAN TOPISH</span>
+              <span class="tag" id="badge-history">Amaliy mashq</span>
+            </div>
+            <p style="margin: 0;">
+              <strong>Vazifa:</strong> Filtrdan foydalanib keraksiz rasm/CSS fayllarni yashiring, <code>Status = 403</code> bo‘lgan administrator so‘rovini topib ustiga bosing va Inspector panelida ko‘ringan maxfiy header nomini tasdiqlang.
+            </p>
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-history')">Maslahat ko‘rish</button>
+              <button type="button" class="btn btn--primary btn--compact" id="btn-verify-history" onclick="verifyHistoryMission()" disabled>
+                Inspector ma’lumotini tasdiqlash
+              </button>
+              <span id="history-mission-feedback" style="font-size: 0.875rem;"></span>
+            </div>
+            <div class="hint-drawer" id="hint-history">
+              Yuqoridan <strong>Rasm/CSS fayllarni yashirish</strong> katakchasini belgilang va Status kodidan <code>403 Forbidden</code> ni tanlang. Jadvalda chiqqan <code>/rest/admin/config</code> qatorini bosing, keyin tasdiqlash tugmasini bosing.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: REPEATER (CTRL+R)
+         ========================================================= -->
+    <section id="sec-4" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">04-MODUL · ENG KO‘P ISHLATILADIGAN VOSITA</span>
+          <h2 class="section-heading">Repeater (<code>Ctrl+R</code>): <strong>so‘rovni o‘zgartirib qayta yuborish</strong></h2>
+        </div>
+        <span class="tag" id="status-task-repeater">0 / 2 mashq</span>
+      </div>
+
+      <div class="split-guide">
+        <div>
+          <p class="prose">
+            Laboratoriyalarning 80 foizi aynan <strong>Repeater</strong> yordamida yechiladi. Sababi oddiy: bir xil so‘rovni brauzerda qayta-qayta yuborish qiyin, Repeater’da esa siz bitta <code>Send</code> tugmasi bilan soniyasiga natijani ko‘rasiz.
+          </p>
+          <ul class="step-list">
+            <li class="step-item">
+              <span class="step-num is-active">1</span>
+              <div>
+                <strong>Yuborish (<kbd>Ctrl</kbd>+<kbd>R</kbd>):</strong> <code>HTTP history</code> yoki <code>Intercept</code> da kerakli so‘rov ustida sichqoncha o‘ng tugmasini bosib <em>Send to Repeater</em> ni tanlang (yoki <kbd>Ctrl+R</kbd> bosing).
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div>
+                <strong>O‘zgartirish va Send:</strong> Chap tarafdagi <em>Request</em> oynasida parametr (<code>id=</code>, <code>q=</code>, <code>role=</code>) yoki header’ni tahrirlab, yuqoridagi to‘q sariq/ko‘k <strong>Send</strong> tugmasini bosing.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Status va Length tahlili:</strong> O‘ng tomondagi <em>Response</em> da HTTP status kodi (<code>200</code>, <code>403</code>, <code>500</code>) va javob hajmi (<code>Length</code>) o‘zgarganiga e’tibor bering.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="layer">
+          <span class="mono-label">REPEATER KO‘RISH REJIMLARI</span>
+          <p style="margin: 0; font-size: 0.9375rem;">
+            <strong>Pretty:</strong> JSON va HTML kodni rangli va tartibli qilib ko‘rsatadi.<br>
+            <strong>Raw:</strong> Server qaytargan sof matn (sarlavhalar bilan).<br>
+            <strong>Render:</strong> Javob HTML sahifa bo‘lsa, uni kichik brauzer ko‘rinishida chizib beradi.
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE REPEATER BENCH -->
+      <div class="burp-bench">
+        <div class="burp-tabstrip">
+          <button type="button" class="burp-tab is-active" id="rep-tab-idor" onclick="switchRepeaterLab('idor')">
+            1-mashq: IDOR (Boshqa foydalanuvchi profili)
+          </button>
+          <button type="button" class="burp-tab" id="rep-tab-sqli" onclick="switchRepeaterLab('sqli')">
+            2-mashq: SQL Injection (Yashirin ma’lumot)
+          </button>
+        </div>
+
+        <div class="burp-topbar">
+          <div class="controls-row">
+            <button type="button" class="btn btn--primary btn--compact" onclick="sendRepeaterRequest()">
+              Send
+            </button>
+            <button type="button" class="btn btn--ghost btn--compact" id="rep-btn-back" onclick="repeaterStepHistory(-1)" disabled>
+              &lt; Oldingi
+            </button>
+            <button type="button" class="btn btn--ghost btn--compact" id="rep-btn-fwd" onclick="repeaterStepHistory(1)" disabled>
+              Keyingi &gt;
+            </button>
+            <button type="button" class="btn btn--secondary btn--compact" onclick="resetRepeaterLab()">
+              Asl holiga qaytarish
+            </button>
+          </div>
+          <div class="controls-row">
+            <span class="mono-label" style="display: inline;">KO‘RINISH:</span>
+            <button type="button" class="btn btn--ghost btn--compact" id="rep-view-pretty" onclick="setRepeaterView('pretty')">Pretty</button>
+            <button type="button" class="btn btn--ghost btn--compact" id="rep-view-raw" onclick="setRepeaterView('raw')">Raw</button>
+          </div>
+        </div>
+
+        <div class="burp-workspace">
+          <div class="split-equal">
+            <!-- Request -->
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">REQUEST (TAHRIRLASH MUMKIN)</span>
+                <span class="tag tag--neutral" id="rep-req-counter">Yuborishlar: 0</span>
+              </div>
+              <div style="padding: var(--space-md); display: grid; gap: var(--space-sm);">
+                <label class="field-label" for="rep-request-editor">HTTP So‘rov matni</label>
+                <textarea id="rep-request-editor" class="textarea-ctrl" style="min-height: 220px;"></textarea>
+                <div class="controls-row" id="rep-quick-chips"></div>
+              </div>
+            </div>
+
+            <!-- Response -->
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">RESPONSE (SERVER JAVOBI)</span>
+                <div style="display: flex; gap: var(--space-xs); align-items: center;">
+                  <span class="tag tag--neutral" id="rep-res-status">Kutilmoqda</span>
+                  <span class="mono-label" id="rep-res-length">0 bytes</span>
+                </div>
+              </div>
+              <pre class="http-code" id="rep-response-view" style="min-height: 260px;">Chap tarafdagi so‘rovni tekshirib "Send" tugmasini bosing…</pre>
+            </div>
+          </div>
+
+          <!-- Repeater Mission Prompt -->
+          <div class="mission-box" id="mission-repeater">
+            <div class="mission-header">
+              <span class="mono-label" style="color: var(--primary);" id="rep-mission-title">4A-TOPSHIRIQ · IDOR ZAIFLIGINI TEKSHIRISH</span>
+              <span class="tag" id="badge-repeater">Topshiriq</span>
+            </div>
+            <p style="margin: 0;" id="rep-mission-desc"></p>
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-repeater')">Maslahat ko‘rish</button>
+              <span id="rep-mission-feedback" style="font-size: 0.875rem;"></span>
+            </div>
+            <div class="hint-drawer" id="hint-repeater"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: INTRUDER (CTRL+I)
+         ========================================================= -->
+    <section id="sec-5" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">05-MODUL · AVTOMATLASHTIRILGAN HUJUMLAR</span>
+          <h2 class="section-heading">Intruder (<code>Ctrl+I</code>): <strong>payload o‘rnatish va natijalarni tahlil qilish</strong></h2>
+        </div>
+        <span class="tag" id="status-task-intruder">Topshiriq 5 kutilmoqda</span>
+      </div>
+
+      <div class="split-guide">
+        <div>
+          <p class="prose">
+            Yuzlab parol, 4 xonali PIN-kod yoki yashirin katalog nomlarini qo‘lda Repeater’da yozib chiqishning iloji yo‘q. Bunday paytda so‘rovga <kbd>Ctrl+I</kbd> bosib <strong>Intruder</strong> ga yuborasiz.
+          </p>
+          <ul class="step-list">
+            <li class="step-item">
+              <span class="step-num is-active">1</span>
+              <div>
+                <strong>Positions (`§` belgilari):</strong> Burp avtomatik ravishda hamma parametrlarga <code>§</code> belgisini qo‘yadi. Avval o‘ng tomondagi <strong>Clear §</strong> tugmasini bosing! Keyin faqat sinovdan o‘tadigan qiymatni belgilab <strong>Add §</strong> bosing (masalan: <code>otp=§0000§</code>).
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Attack type:</strong> Bitta joyni o‘zgartirish uchun <strong>Sniper</strong> ni tanlang. Ikkita ro‘yxatning barcha kombinatsiyalari uchun (masalan, login + parol) <strong>Cluster bomb</strong> ishlatiladi.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Payloads va Start attack:</strong> <code>Payloads</code> bo‘limiga so‘zlar/raqamlar ro‘yxatini yuklab <strong>Start attack</strong> tugmasini bosing. Natijalar jadvalida <code>Status</code> yoki <code>Length</code> ustunini bosib saralang — qolganlardan farq qilgan qator to‘g‘ri javobdir!
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="layer">
+          <span class="mono-label">4 TA HUJUM TURI (ATTACK TYPES)</span>
+          <div style="display: grid; gap: var(--space-sm); font-size: 0.875rem;">
+            <div><strong>Sniper:</strong> 1 ta ro‘yxatni har bir <code>§</code> joyiga navbat bilan qo‘yadi.</div>
+            <div><strong>Battering ram:</strong> 1 ta ro‘yxatdan olingan qiymatni barcha <code>§</code> joylariga bir vaqtda qo‘yadi.</div>
+            <div><strong>Pitchfork:</strong> 1-ro‘yxat 1-joyga, 2-ro‘yxat 2-joyga parallel juftlikda qo‘yiladi.</div>
+            <div><strong>Cluster bomb:</strong> Barcha ro‘yxatlarning har bir kombinatsiyasini sinab chiqadi.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE INTRUDER SIMULATOR -->
+      <div class="burp-bench">
+        <div class="burp-topbar">
+          <div>
+            <span class="mono-label">JONLI SIMULYATOR · BURP INTRUDER</span>
+            <strong>Positions, Attack Type, Payloads va Natijalar Jadvali</strong>
+          </div>
+          <div class="controls-row">
+            <div class="field-group" style="min-width: 190px;">
+              <label class="field-label" for="intruder-attack-type">Attack type (Hujum turi)</label>
+              <select id="intruder-attack-type" class="select-ctrl" style="min-height: 38px;" onchange="updateAttackTypeHint()">
+                <option value="sniper">Sniper (1 ta parametr uchun)</option>
+                <option value="battering">Battering ram</option>
+                <option value="pitchfork">Pitchfork</option>
+                <option value="cluster">Cluster bomb</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn--primary btn--compact" id="btn-start-attack" onclick="runIntruderAttack()">
+              Start attack
+            </button>
+          </div>
+        </div>
+
+        <div class="burp-workspace">
+          <div id="intruder-type-desc" class="notice" style="padding: var(--space-sm) var(--space-md);">
+            <strong>Sniper:</strong> Tanlangan bitta <code>§pozitsiya§</code> ichiga payload ro‘yxatidagi har bir qiymatni navbatma-navbat qo‘yib yuboradi.
+          </div>
+
+          <div class="split-equal">
+            <!-- Positions Editor -->
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">1. POSITIONS (§ MARKERLAR)</span>
+                <div class="controls-row">
+                  <button type="button" class="btn btn--ghost btn--compact" onclick="intruderClearMarkers()">Clear §</button>
+                  <button type="button" class="btn btn--secondary btn--compact" onclick="intruderMarkOtp()">otp ga Add §</button>
+                </div>
+              </div>
+              <div style="padding: var(--space-md); display: grid; gap: var(--space-sm);">
+                <label class="field-label" for="intruder-pos-editor">So‘rov shabloni (Markerlar <code>§...§</code> ko‘rinishida)</label>
+                <textarea id="intruder-pos-editor" class="textarea-ctrl" style="min-height: 155px;"></textarea>
+              </div>
+            </div>
+
+            <!-- Payloads Selector -->
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">2. PAYLOADS RO‘YXATI</span>
+                <span class="tag tag--neutral" id="intruder-payload-count">10 ta payload</span>
+              </div>
+              <div style="padding: var(--space-md); display: grid; gap: var(--space-sm);">
+                <div class="field-group">
+                  <label class="field-label" for="intruder-payload-preset">Tayyor payload ro‘yxatini tanlang</label>
+                  <select id="intruder-payload-preset" class="select-ctrl" onchange="updatePayloadList()">
+                    <option value="otp">4-xonali 2FA OTP kodlar ro‘yxati (10 ta)</option>
+                    <option value="pins">Oddiy PIN kodlar (0000, 1111, 1234...)</option>
+                  </select>
+                </div>
+                <pre class="http-code" id="intruder-payload-preview" style="background: var(--surface-container); padding: var(--space-sm); min-height: 95px;"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attack Results Table -->
+          <div class="http-pane">
+            <div class="http-pane-head">
+              <span class="mono-label">3. HUJUM NATIJALARI JADVALI (SARALASH UCHUN USTUN NOMINI BOSING)</span>
+              <span class="tag tag--neutral" id="intruder-run-status">Hujum boshlanmagan</span>
+            </div>
+            <div class="table-wrap" style="border: 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request</th>
+                    <th>Payload</th>
+                    <th class="is-clickable" style="cursor: pointer; color: var(--primary);" onclick="sortIntruderResults('status')">Status ↕</th>
+                    <th class="num-col is-clickable" style="cursor: pointer; color: var(--primary);" onclick="sortIntruderResults('length')">Length (bayt) ↕</th>
+                    <th>Izoh</th>
+                  </tr>
+                </thead>
+                <tbody id="intruder-results-tbody">
+                  <tr>
+                    <td colspan="5" style="color: var(--on-surface-variant);">
+                      Markerlarni sozlab <strong>Start attack</strong> tugmasini bosing — natijalar shu yerda paydo bo‘ladi.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mission 5 -->
+          <div class="mission-box" id="mission-intruder">
+            <div class="mission-header">
+              <span class="mono-label" style="color: var(--primary);">5-TOPSHIRIQ · TO‘G‘RI OTP KODNI ANOMALIYA ORQALI TOPISH</span>
+              <span class="tag" id="badge-intruder">Amaliy mashq</span>
+            </div>
+            <p style="margin: 0;">
+              <strong>Vazifa:</strong> Avval <code>Clear §</code> bosing (chunki hozir <code>email</code> da ham ortiqcha marker bor!). So‘ng faqat <code>otp</code> qiymatiga <code>Add §</code> qo‘ying, <code>Start attack</code> ni bosing va natijalar jadvalida <code>Status</code> / <code>Length</code> bo‘yicha farq qilgan qator ustiga bosing!
+            </p>
+            <div class="controls-row">
+              <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-intruder')">Maslahat ko‘rish</button>
+              <span id="intruder-mission-feedback" style="font-size: 0.875rem;"></span>
+            </div>
+            <div class="hint-drawer" id="hint-intruder">
+              1) <strong>Clear §</strong> tugmasini bosing. 2) <strong>otp ga Add §</strong> tugmasini bosing (<code>otp=§0000§</code> bo‘ladi). 3) <strong>Start attack</strong> bosing. 4) Jadvalda <code>Status 200</code> va <code>Length 418</code> bo‘lgan qatorni topib ustiga bosing!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 6: DECODER VA COMPARER
+         ========================================================= -->
+    <section id="sec-6" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">06-MODUL · YORDAMCHI TAHLIL VOSITALARI</span>
+          <h2 class="section-heading">Decoder va Comparer: <strong>shifrlangan matn va ko‘rinmas farqlar</strong></h2>
+        </div>
+        <span class="tag" id="status-task-deccomp">0 / 2 mashq</span>
+      </div>
+
+      <div class="split-equal">
+        <!-- DECODER SIMULATOR -->
+        <div class="burp-bench">
+          <div class="burp-topbar">
+            <div>
+              <span class="mono-label">BURP DECODER</span>
+              <strong>Kodlash, Dekodlash va Hash</strong>
+            </div>
+            <button type="button" class="btn btn--secondary btn--compact" onclick="loadDecoderPuzzle()">
+              Laboratoriya tokenini yuklash
+            </button>
+          </div>
+          <div class="burp-workspace">
+            <div class="field-group">
+              <label class="field-label" for="decoder-input">Kirish matni (yoki zanjirli natija)</label>
+              <textarea id="decoder-input" class="textarea-ctrl" style="min-height: 95px;">JTJGYWRtaW4lMkZzZWNyZXRfcGFuZWwlM0ZrZXklM0RCVVJQMjAyNg==</textarea>
+            </div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn--primary btn--compact" onclick="applyDecoder('b64d')">Base64 Decode</button>
+              <button type="button" class="btn btn--ghost btn--compact" onclick="applyDecoder('b64e')">Base64 Encode</button>
+              <button type="button" class="btn btn--primary btn--compact" onclick="applyDecoder('urld')">URL Decode</button>
+              <button type="button" class="btn btn--ghost btn--compact" onclick="applyDecoder('urle')">URL Encode</button>
+              <button type="button" class="btn btn--ghost btn--compact" onclick="applyDecoder('hexe')">Hex Encode</button>
+            </div>
+
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">DECODER NATIJASI</span>
+                <span class="tag tag--neutral" id="decoder-step-label">Tayyor</span>
+              </div>
+              <pre class="http-code" id="decoder-output" style="min-height: 80px;">Yuqoridagi tugmalardan birini bosing…</pre>
+            </div>
+
+            <!-- Mission 6 -->
+            <div class="mission-box" id="mission-decoder">
+              <div class="mission-header">
+                <span class="mono-label" style="color: var(--primary);">6-TOPSHIRIQ · IKKI QATLAMLI TOKENNI OCHISH</span>
+                <span class="tag" id="badge-decoder">Amaliy mashq</span>
+              </div>
+              <p style="margin: 0; font-size: 0.9375rem;">
+                Yuqoridagi matn avval URL-kodlangan, so‘ng Base64 ga o‘girilgan. Uni ketma-ket <strong>Base64 Decode</strong> va <strong>URL Decode</strong> tugmalari bilan oching va kalitni tasdiqlang.
+              </p>
+              <div class="controls-row">
+                <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-decoder')">Maslahat</button>
+                <span id="decoder-mission-feedback" style="font-size: 0.875rem;"></span>
+              </div>
+              <div class="hint-drawer" id="hint-decoder">
+                Avval <strong>Base64 Decode</strong> bosing (natija <code>%2Fadmin...</code> chiqadi). Keyin o‘sha matn ustidan <strong>URL Decode</strong> bosing — kalit <code>BURP2026</code> ochiladi!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPARER SIMULATOR -->
+        <div class="burp-bench">
+          <div class="burp-topbar">
+            <div>
+              <span class="mono-label">BURP COMPARER</span>
+              <strong>2 ta javob orasidagi farqni topish</strong>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn--primary btn--compact" onclick="runComparer('words')">Words bilan solishtirish</button>
+              <button type="button" class="btn btn--secondary btn--compact" onclick="runComparer('bytes')">Bytes bilan solishtirish</button>
+            </div>
+          </div>
+          <div class="burp-workspace">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm);">
+              <div class="http-pane">
+                <div class="http-pane-head">
+                  <span class="mono-label">1-JAVOB (312 bytes)</span>
+                </div>
+                <pre class="http-code" id="comparer-left" style="font-size: 0.75rem; padding: var(--space-sm);"></pre>
+              </div>
+              <div class="http-pane">
+                <div class="http-pane-head">
+                  <span class="mono-label">2-JAVOB (341 bytes)</span>
+                </div>
+                <pre class="http-code" id="comparer-right" style="font-size: 0.75rem; padding: var(--space-sm);"></pre>
+              </div>
+            </div>
+
+            <div class="http-pane">
+              <div class="http-pane-head">
+                <span class="mono-label">COMPARER TAHLIL NATIJASI</span>
+                <span class="tag tag--neutral" id="comparer-mode-tag">Solishtirilmagan</span>
+              </div>
+              <div id="comparer-diff-output" style="padding: var(--space-sm); max-height: 170px; overflow-y: auto;">
+                <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Tugmalardan birini bosib ikkita HTTP javobni solishtiring.</span>
+              </div>
+            </div>
+
+            <!-- Mission 7 -->
+            <div class="mission-box" id="mission-comparer">
+              <div class="mission-header">
+                <span class="mono-label" style="color: var(--primary);">7-TOPSHIRIQ · YASHIRIN FARQNI ANIQLASH</span>
+                <span class="tag" id="badge-comparer">Amaliy mashq</span>
+              </div>
+              <p style="margin: 0; font-size: 0.9375rem;">
+                Ikkala javob ham <code>200 OK</code> qaytargan, lekin hajmi 29 baytga farq qiladi. Comparer’da solishtirib, 2-javobda paydo bo‘lgan yashirin kodni toping va pastga kiriting.
+              </p>
+              <div class="controls-row">
+                <div class="field-group" style="flex: 1; min-width: 140px;">
+                  <label class="field-label" for="comparer-answer-input">Topilgan debug kodi</label>
+                  <input type="text" id="comparer-answer-input" class="input-ctrl" placeholder="Masalan: CMP_...">
+                </div>
+                <button type="button" class="btn btn--primary btn--compact" onclick="verifyComparerAnswer()">Tekshirish</button>
+              </div>
+              <span id="comparer-mission-feedback" style="font-size: 0.875rem;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 7: YAKUNIY KOMPLEKS LABORATORIYA MISSIYASI
+         ========================================================= -->
+    <section id="sec-7" class="chapter-section">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">07-MODUL · YAKUNIY MINI-TRENING</span>
+          <h2 class="section-heading">Kompleks missiya: <strong>laboratoriyani noldan oxirigacha yechish</strong></h2>
+        </div>
+        <span class="tag" id="status-task-final">0 / 5 bosqich</span>
+      </div>
+
+      <p class="prose">
+        Endi barcha vositalarni bitta haqiqiy laboratoriya zanjiriga birlashtiramiz. Maqsad: <code>vault.example.com</code> tizimida oddiy foydalanuvchi sifatida kirib, 5 ta vosita yordamida Administrator bayrog‘ini qo‘lga kiritish.
+      </p>
+
+      <div class="burp-bench">
+        <div class="burp-topbar">
+          <div>
+            <span class="mono-label">YAKUNIY LAB ZANJIRI · VAULT.EXAMPLE.COM</span>
+            <strong id="final-stage-title">1-bosqich: HTTP History’dan so‘rovni topish va Repeater’ga yuborish (Ctrl+R)</strong>
+          </div>
+          <span class="tag" id="final-stage-badge">1 / 5 bosqich</span>
+        </div>
+
+        <div class="burp-workspace">
+          <!-- Step progress strip -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: var(--space-xs);">
+            <div class="layer-white" id="fstep-1" style="padding: var(--space-sm); border-bottom: var(--indicator);">
+              <span class="mono-label">1. HTTP HISTORY</span>
+              <span style="font-size: 0.8125rem;">Ctrl+R bilan yuborish</span>
+            </div>
+            <div class="layer-white" id="fstep-2" style="padding: var(--space-sm);">
+              <span class="mono-label">2. DECODER</span>
+              <span style="font-size: 0.8125rem;">Tokenni tahlil qilish</span>
+            </div>
+            <div class="layer-white" id="fstep-3" style="padding: var(--space-sm);">
+              <span class="mono-label">3. REPEATER</span>
+              <span style="font-size: 0.8125rem;">Rolni almashtirish</span>
+            </div>
+            <div class="layer-white" id="fstep-4" style="padding: var(--space-sm);">
+              <span class="mono-label">4. INTRUDER</span>
+              <span style="font-size: 0.8125rem;">PIN kodni topish</span>
+            </div>
+            <div class="layer-white" id="fstep-5" style="padding: var(--space-sm);">
+              <span class="mono-label">5. COMPARER</span>
+              <span style="font-size: 0.8125rem;">Bayroqni tasdiqlash</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Final Stage Workspace -->
+          <div id="final-workspace" class="layer-white" style="padding: var(--space-lg); display: grid; gap: var(--space-md);"></div>
+
+          <div class="controls-row">
+            <button type="button" class="btn btn--ghost btn--compact" onclick="toggleHint('hint-final')">Bosqich maslahati</button>
+            <span id="final-feedback" style="font-size: 0.875rem;"></span>
+          </div>
+          <div class="hint-drawer" id="hint-final"></div>
+        </div>
+      </div>
+
+      <!-- Quick Cheat Sheet -->
+      <div>
+        <h3 class="sub-heading">Laboratoriya uchun tezkor eslatma (Cheat Sheet)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vaziyat / Maqsad</th>
+                <th>Qaysi vosita?</th>
+                <th>Tezkor tugma / Harakat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tugma bosilganda so‘rovni to‘xtatish</td>
+                <td>Proxy → Intercept</td>
+                <td><code>Intercept is on</code> → Tahrirla → <code>Forward</code></td>
+              </tr>
+              <tr>
+                <td>Avval o‘tib ketgan so‘rovni topish</td>
+                <td>Proxy → HTTP history</td>
+                <td>Filtrda rasm/CSS ni yashiring</td>
+              </tr>
+              <tr>
+                <td>So‘rovni qo‘lda o‘zgartirib qayta yuborish</td>
+                <td>Repeater</td>
+                <td><kbd>Ctrl+R</kbd> → Tahrirla → <code>Send</code></td>
+              </tr>
+              <tr>
+                <td>Yuzlab parol/PIN/ID ni avtomatik sinash</td>
+                <td>Intruder</td>
+                <td><kbd>Ctrl+I</kbd> → <code>Clear §</code> → <code>Add §</code> → <code>Start attack</code></td>
+              </tr>
+              <tr>
+                <td>Base64 yoki <code>%20</code> URL matnni ochish</td>
+                <td>Decoder</td>
+                <td><kbd>Ctrl+Shift+D</kbd> → <code>Decode as...</code></td>
+              </tr>
+              <tr>
+                <td>Ikkita o‘xshash javobdagi yashirin farqni topish</td>
+                <td>Comparer</td>
+                <td>O‘ng tugma → <code>Send to Comparer</code> → <code>Words</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCES FOOTER -->
+    <footer style="border-top: var(--rule); padding-top: var(--space-lg); color: var(--on-surface-variant); font-size: 0.875rem;">
+      <p style="margin: 0;">
+        <strong>Manbalar:</strong> PortSwigger Burp Suite hujjatlari (portswigger.net), PortSwigger Web Security Academy bepul o‘quv materiallari va laboratoriyalari (Dafydd Stuttard hamda PortSwigger tadqiqot jamoasi), OWASP Foundation va OWASP Juice Shop v20.2.0 (owasp.org).
+      </p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =============================================================
+    // GLOBAL STATE & PERSISTENCE (notebookAppApi)
+    // =============================================================
+    const ALL_TASK_IDS = [
+      `task-anatomy`,
+      `task-proxy`,
+      `task-history`,
+      `task-repeater-idor`,
+      `task-repeater-sqli`,
+      `task-intruder`,
+      `task-decoder`,
+      `task-comparer`,
+      `task-final`
+    ];
+
+    let appState = {
+      completedTasks: [],
+      finalStage: 1
+    };
+
+    async function saveProgress() {
+      updateProgressUI();
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            completedTasks: appState.completedTasks,
+            finalStage: appState.finalStage
+          });
+        }
+      } catch (e) {
+        // Ignore persistence errors silently in local preview
+      }
+    }
+
+    function markTaskComplete(taskId) {
+      if (!appState.completedTasks.includes(taskId)) {
+        appState.completedTasks.push(taskId);
+        saveProgress();
+      } else {
+        updateProgressUI();
+      }
+    }
+
+    function updateProgressUI() {
+      const doneCount = appState.completedTasks.length;
+      const total = ALL_TASK_IDS.length;
+      const pct = Math.round((doneCount / total) * 100);
+
+      const kpiTasks = document.getElementById(`kpi-tasks`);
+      const kpiBar = document.getElementById(`kpi-progress-bar`);
+      const kpiPct = document.getElementById(`kpi-percent`);
+      const kpiTools = document.getElementById(`kpi-tools`);
+      const kpiStatus = document.getElementById(`kpi-status-text`);
+
+      if (kpiTasks) kpiTasks.textContent = `${doneCount} / ${total}`;
+      if (kpiBar) kpiBar.style.width = `${pct}%`;
+      if (kpiPct) kpiPct.textContent = `${pct}%`;
+
+      // Count mastered tool modules (Proxy, History/Inspector, Repeater, Intruder, Decoder, Comparer, Anatomy)
+      let toolsCount = 0;
+      if (appState.completedTasks.includes(`task-anatomy`)) toolsCount++;
+      if (appState.completedTasks.includes(`task-proxy`)) toolsCount++;
+      if (appState.completedTasks.includes(`task-history`)) toolsCount++;
+      if (appState.completedTasks.includes(`task-repeater-idor`) || appState.completedTasks.includes(`task-repeater-sqli`)) toolsCount++;
+      if (appState.completedTasks.includes(`task-intruder`)) toolsCount++;
+      if (appState.completedTasks.includes(`task-decoder`)) toolsCount++;
+      if (appState.completedTasks.includes(`task-comparer`)) toolsCount++;
+      if (kpiTools) kpiTools.textContent = `${toolsCount} / 7`;
+
+      if (kpiStatus) {
+        if (doneCount === 0) kpiStatus.textContent = `Boshlash uchun 1-bo‘limga o‘ting`;
+        else if (doneCount < total) kpiStatus.textContent = `Ajoyib! Yana ${total - doneCount} ta mashq qoldi`;
+        else kpiStatus.textContent = `Barcha mashqlar muvaffaqiyatli tugallandi!`;
+      }
+
+      // Section badges
+      setBadgeDone(`status-task-anatomy`, `mission-anatomy`, `badge-anatomy`, appState.completedTasks.includes(`task-anatomy`), `Bajarildi`);
+      setBadgeDone(`status-task-proxy`, `mission-proxy`, `badge-proxy`, appState.completedTasks.includes(`task-proxy`), `Bajarildi`);
+      setBadgeDone(`status-task-history`, `mission-history`, `badge-history`, appState.completedTasks.includes(`task-history`), `Bajarildi`);
+
+      const repDone = (appState.completedTasks.includes(`task-repeater-idor`) ? 1 : 0) + (appState.completedTasks.includes(`task-repeater-sqli`) ? 1 : 0);
+      const repTag = document.getElementById(`status-task-repeater`);
+      if (repTag) {
+        repTag.textContent = `${repDone} / 2 mashq`;
+        repTag.className = repDone === 2 ? `tag tag--success` : `tag`;
+      }
+
+      setBadgeDone(`status-task-intruder`, `mission-intruder`, `badge-intruder`, appState.completedTasks.includes(`task-intruder`), `Bajarildi`);
+
+      const decDone = (appState.completedTasks.includes(`task-decoder`) ? 1 : 0) + (appState.completedTasks.includes(`task-comparer`) ? 1 : 0);
+      const decTag = document.getElementById(`status-task-deccomp`);
+      if (decTag) {
+        decTag.textContent = `${decDone} / 2 mashq`;
+        decTag.className = decDone === 2 ? `tag tag--success` : `tag`;
+      }
+
+      setBadgeDone(`badge-decoder`, `mission-decoder`, null, appState.completedTasks.includes(`task-decoder`), `Bajarildi`);
+      setBadgeDone(`badge-comparer`, `mission-comparer`, null, appState.completedTasks.includes(`task-comparer`), `Bajarildi`);
+
+      const finalTag = document.getElementById(`status-task-final`);
+      if (finalTag) {
+        const stageShown = appState.completedTasks.includes(`task-final`) ? 5 : Math.max(0, appState.finalStage - 1);
+        finalTag.textContent = `${stageShown} / 5 bosqich`;
+        finalTag.className = appState.completedTasks.includes(`task-final`) ? `tag tag--success` : `tag`;
+      }
+
+      // Nav jump completion indicators
+      const navMap = {
+        'sec-1': `task-anatomy`,
+        'sec-2': `task-proxy`,
+        'sec-3': `task-history`,
+        'sec-4': `task-repeater-idor`,
+        'sec-5': `task-intruder`,
+        'sec-6': `task-decoder`,
+        'sec-7': `task-final`
+      };
+      Object.keys(navMap).forEach((secId) => {
+        const btn = document.querySelector(`.nav-jump[data-nav="${secId}"]`);
+        if (btn) {
+          if (appState.completedTasks.includes(navMap[secId])) btn.classList.add(`is-done`);
+          else btn.classList.remove(`is-done`);
+        }
+      });
+    }
+
+    function setBadgeDone(tagId, boxId, extraBadgeId, isDone, text) {
+      const t = document.getElementById(tagId);
+      const b = document.getElementById(boxId);
+      const e = extraBadgeId ? document.getElementById(extraBadgeId) : null;
+      if (t) {
+        if (isDone) {
+          t.textContent = text;
+          t.className = `tag tag--success`;
+        } else {
+          t.className = `tag`;
+        }
+      }
+      if (b) {
+        if (isDone) b.classList.add(`is-completed`);
+        else b.classList.remove(`is-completed`);
+      }
+      if (e && isDone) {
+        e.textContent = text;
+        e.className = `tag tag--success`;
+      }
+    }
+
+    // Inline two-step reset (no confirm())
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Tasdiqlash uchun yana bosing`;
+        btn.className = `btn btn--danger`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Natijalarni tozalash`;
+      btn.className = `btn btn--ghost`;
+      appState = { completedTasks: [], finalStage: 1 };
+      anatomyQuizStep = 0;
+      initFinalChallenge();
+      saveProgress();
+      showGlobalNotice(`Barcha o‘quv natijalari noldan boshlandi.`, `notice`);
+    }
+
+    function showGlobalNotice(msg, cls) {
+      const el = document.getElementById(`global-feedback`);
+      if (!el) return;
+      el.className = cls || `notice`;
+      el.textContent = msg;
+      el.style.display = `grid`;
+    }
+
+    function exportProgressReport() {
+      const done = appState.completedTasks.length;
+      const lines = [
+        `BURP SUITE AMALIY AKADEMIYASI — O‘QUV HISOBOTI`,
+        `Sana: ${new Date().toISOString().slice(0, 10)}`,
+        `Tugallangan topshiriqlar: ${done} / ${ALL_TASK_IDS.length}`,
+        ``,
+        `Ro‘yxat:`,
+        ...ALL_TASK_IDS.map((id) => ` - ${id}: ${appState.completedTasks.includes(id) ? `BAJARILDI` : `Kutilmoqda`}`),
+        ``,
+        `Asosiy eslatma: Proxy (Intercept off -> HTTP History) -> Ctrl+R (Repeater) -> Ctrl+I (Intruder) -> Decoder/Comparer.`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `burp-suite-hisobot.txt`
+        });
+        showGlobalNotice(`O‘quv hisoboti yuklab olindi (burp-suite-hisobot.txt).`, `notice notice--success`);
+      } else {
+        showGlobalNotice(`Hisobot tayyor: ${done} / ${ALL_TASK_IDS.length} topshiriq bajarilgan.`, `notice`);
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle(`is-open`);
+    }
+
+    // =============================================================
+    // SECTION 0: FLOW DIAGRAM EXPLAINER
+    // =============================================================
+    const FLOW_NODES = {
+      browser: `Brauzer (Open browser): Burp’ning maxsus sozlangan Chromium brauzeri barcha trafikni avtomatik ravishda 127.0.0.1:8080 porti orqali Burp Proxy’ga yo‘naltiradi.`,
+      proxy: `Burp Proxy & Inspector: Har bir HTTP so‘rov bu yerdan o‘tadi. Intercept yoqilgan bo‘lsa so‘rov to‘xtaydi; o‘chiq bo‘lsa HTTP history’ga yoziladi. Inspector esa parametrlarni chiroyli jadvalda ko‘rsatadi.`,
+      tools: `Tahlil vositalari: Proxy’da topilgan qiziqarli so‘rovni Ctrl+R bilan Repeater’ga (qo‘lda tekshirish) yoki Ctrl+I bilan Intruder’ga (avtomatik hujum) yuborasiz.`,
+      server: `Maqsadli Veb-server (OWASP Juice Shop / Web Security Academy): O‘zgartirilgan so‘rovni qabul qilib javob qaytaradi. Siz status kodi (200/403/500) va javob hajmidan zaiflikni aniqlaysiz.`
+    };
+
+    function explainFlowNode(key) {
+      const box = document.getElementById(`flow-detail`);
+      if (!box) return;
+      box.innerHTML = `<span class="mono-label">TANLANGAN QISM</span><p style="margin: var(--space-xs) 0 0;">${FLOW_NODES[key] || ``}</p>`;
+    }
+
+    // =============================================================
+    // SECTION 1: ANATOMY EXPLORER & TOPSHIRIQ 1
+    // =============================================================
+    const ANATOMY_DATA = {
+      dashboard: {
+        title: `Dashboard (Boshqaruv paneli)`,
+        where: `Yuqori menyu qatorida eng chapdagi birinchi yorliq.`,
+        when: `Avtomatik skanerlash holatini (Pro versiyada) va dastur hodisalar jurnalini (Event log) kuzatishda.`,
+        what: `Joriy vazifalar, xatolar jurnali va topilgan zaifliklar ro‘yxatini umumlashtirib ko‘rsatadi.`,
+        shortcut: `Yo‘q`
+      },
+      target: {
+        title: `Target (Site map va Scope)`,
+        where: `Yuqori menyu qatorida ikkinchi yorliq.`,
+        when: `Faqat bitta laboratoriyaga e’tibor qaratish (Scope qo‘shish) va saytning barcha papkalarini daraxt ko‘rinishida ko‘rishda.`,
+        what: `Sayt xaritasini (Site map) yig‘adi. O‘ng tugma → "Add to scope" orqali begona saytlarni filtrdan chiqarib tashlaydi.`,
+        shortcut: `Yo‘q`
+      },
+      proxy: {
+        title: `Proxy (Asosiy trafik markazi)`,
+        where: `Yuqori menyu qatorida uchinchi yorliq.`,
+        when: `Laboratoriya boshlanganda eng birinchi kiriladigan joy — brauzerni ochish va trafikni ko‘rish uchun.`,
+        what: `Brauzer va server orasidagi so‘rovlarni ushlaydi (Intercept) hamda barcha so‘rovlar tarixini (HTTP history) saqlaydi.`,
+        shortcut: `Ctrl+Shift+P`
+      },
+      intruder: {
+        title: `Intruder (Avtomatik hujum vositasi)`,
+        where: `Yuqori menyu qatorida to‘rtinchi yorliq.`,
+        when: `Parollar, OTP PIN-kodlar, foydalanuvchi ID lari yoki katalog nomlarini avtomatik ro‘yxat bo‘yicha sinashda.`,
+        what: `So‘rovning §...§ bilan belgilangan qismiga yuzlab payloadlarni ketma-ket yuborib, Status va Length farqini chiqaradi.`,
+        shortcut: `Ctrl+I (so‘rovni yuborish)`
+      },
+      repeater: {
+        title: `Repeater (Qo‘lda qayta yuborish)`,
+        where: `Yuqori menyu qatorida beshinchi yorliq.`,
+        when: `SQL injection, IDOR, XSS yoki ruxsat (Access Control) zaifliklarini qo‘lda sinab ko‘rishda.`,
+        what: `Bitta HTTP so‘rovni istalgancha tahrirlab "Send" tugmasi bilan qayta yuborish va javobni yonma-yon ko‘rish imkonini beradi.`,
+        shortcut: `Ctrl+R (so‘rovni yuborish)`
+      },
+      decoder: {
+        title: `Decoder (Kodlash va dekodlash)`,
+        where: `Yuqori menyu qatorida yettinchi yorliq.`,
+        when: `Base64, URL (%20, %27), Hex yoki HTML kodlangan cookie va tokenlarni o‘qishda.`,
+        what: `Matnni bir necha qatlamda dekodlash, kodlash yoki SHA/MD5 hashga aylantirish imkonini beradi.`,
+        shortcut: `Ctrl+Shift+D`
+      },
+      comparer: {
+        title: `Comparer (Taqqoslash vositasi)`,
+        where: `Yuqori menyu qatorida sakkizinchi yorliq.`,
+        when: `Ikkita javob bir xil ko‘rinsa-yu, hajmi (Length) bir necha baytga farq qilganda.`,
+        what: `Ikkita so‘rov yoki javobni so‘zma-so‘z (Words) yoki baytma-bayt (Bytes) solishtirib farqni rang bilan ajratadi.`,
+        shortcut: `Yo‘q`
+      },
+      extensions: {
+        title: `Extensions (BApp Store va kengaytmalar)`,
+        where: `Yuqori menyu qatorida o‘ng tarafda.`,
+        when: `JWT Editor, Autorize kabi qo‘shimcha plaginlar o‘rnatish kerak bo‘lganda.`,
+        what: `BApp Store orqali qo‘shimcha vositalar va Bambda/BCheck skriptlarini ulash imkonini beradi.`,
+        shortcut: `Yo‘q`
+      },
+      'sub-intercept': {
+        title: `Proxy → Intercept`,
+        where: `Proxy yorlig‘i ostidagi birinchi ichki bo‘lim.`,
+        when: `Biror tugma bosilganda so‘rovni yo‘lda to‘xtatib, parametrini o‘zgartirib yuborish kerak bo‘lganda.`,
+        what: `So‘rovlarni vaqtincha ushlab turadi: Forward bilan o‘tkazadi, Drop bilan bekor qiladi.`,
+        shortcut: `Yo‘q`
+      },
+      'sub-history': {
+        title: `Proxy → HTTP history`,
+        where: `Proxy yorlig‘i ostidagi ikkinchi ichki bo‘lim.`,
+        when: `Intercept o‘chiq holatda saytni aylanib chiqqandan so‘ng barcha API va GET/POST so‘rovlarni tahlil qilishda.`,
+        what: `O‘tgan har bir so‘rovni raqam, metod, URL, status kodi va bayt uzunligi bilan jadvalda ko‘rsatadi.`,
+        shortcut: `Yo‘q`
+      },
+      'sub-settings': {
+        title: `Proxy → Proxy settings`,
+        where: `Proxy yorlig‘i ostidagi to‘rtinchi bo‘lim.`,
+        when: `Tinglash portini (127.0.0.1:8080) tekshirish yoki Match and Replace qoidalarini yozishda.`,
+        what: `Proksi tinglovchilari, TLS sertifikat eksporti va avtomatik matn almashtirish qoidalarini boshqaradi.`,
+        shortcut: `Yo‘q`
+      },
+      'btn-forward': {
+        title: `Forward tugmasi`,
+        where: `Proxy → Intercept oynasining yuqori chap qismida.`,
+        when: `Ushlab turilgan so‘rovni (tahrirlangan yoki asl holida) serverga jo‘natish kerak bo‘lganda.`,
+        what: `Navbatdagi to‘xtatilgan bitta so‘rovni serverga uzatadi.`,
+        shortcut: `Ctrl+F (Intercept ichida)`
+      },
+      'btn-drop': {
+        title: `Drop tugmasi`,
+        where: `Forward tugmasining yonida.`,
+        when: `Keraksiz reklama, analitika yoki zararli redirect so‘rovini serverga yubormasdan o‘chirish kerak bo‘lganda.`,
+        what: `Joriy ushlangan so‘rovni butunlay bekor qiladi.`,
+        shortcut: `Yo‘q`
+      },
+      'btn-intercept': {
+        title: `Intercept is on / off tugmasi`,
+        where: `Drop tugmasining yonida.`,
+        when: `Trafikni to‘xtatib ushlashni yoqish (on) yoki brauzer bemalol ishlashi uchun o‘chirish (off) kerak bo‘lganda.`,
+        what: `Rejimni almashtiradi. Eslatma: saytni oddiy ko‘rishda doim OFF holatda tuting.`,
+        shortcut: `Yo‘q`
+      },
+      'btn-browser': {
+        title: `Open browser tugmasi`,
+        where: `Proxy → Intercept asboblar qatorining o‘ng tarafida.`,
+        when: `Har safar laboratoriya boshlanganda.`,
+        what: `Burp Suite’ga tayyor ulangan ichki Chromium brauzerini ishga tushiradi.`,
+        shortcut: `Yo‘q`
+      },
+      inspector: {
+        title: `Inspector paneli`,
+        where: `Proxy, Repeater va Target oynalarining o‘ng chetida vertikal yorliq.`,
+        when: `Uzun HTTP so‘rov ichidagi Query/Body parametrlar, Cookie va Headerlarni tez ko‘rish va tahrirlashda.`,
+        what: `So‘rov qismlarini alohida jadval qilib beradi va URL/Base64 kodlarni avtomatik o‘qib ko‘rsatadi.`,
+        shortcut: `Yo‘q`
+      }
+    };
+
+    const ANATOMY_QUIZ = [
+      {
+        prompt: `<strong>1/3-savol:</strong> So‘rovni serverga bir necha marta tahrirlab qayta yuborish uchun yuqoridagi maketdan qaysi asosiy yorliqni bosish kerak?`,
+        target: `repeater`,
+        okMsg: `To‘g‘ri! Repeater (Ctrl+R) laboratoriya tekshiruvlarining asosiy qurolidir.`
+      },
+      {
+        prompt: `<strong>2/3-savol:</strong> Intercept o‘chiq paytda brauzer orqali o‘tib ketgan barcha so‘rovlar arxivini ko‘rish uchun qaysi ichki bo‘limni bosasiz?`,
+        target: `sub-history`,
+        okMsg: `Ajoyib! Proxy → HTTP history barcha so‘rovlarni tartibli jadvalda saqlaydi.`
+      },
+      {
+        prompt: `<strong>3/3-savol:</strong> Tanlangan so‘rovning parametrlari va Cookie’larini o‘ng chetda alohida jadval ko‘rinishida ochadigan panel qaysi?`,
+        target: `inspector`,
+        okMsg: `Barakalla! 1-topshiriq to‘liq bajarildi.`
+      }
+    ];
+    let anatomyQuizStep = 0;
+
+    function selectAnatomyNode(key) {
+      document.querySelectorAll(`.anatomy-node`).forEach((el) => {
+        if (el.dataset.node === key) el.classList.add(`is-selected`);
+        else el.classList.remove(`is-selected`);
+      });
+
+      const d = ANATOMY_DATA[key];
+      if (d) {
+        const t = document.getElementById(`anatomy-title`);
+        const w = document.getElementById(`anatomy-where`);
+        const wh = document.getElementById(`anatomy-when`);
+        const wt = document.getElementById(`anatomy-what`);
+        const sc = document.getElementById(`anatomy-shortcut`);
+        if (t) t.textContent = d.title;
+        if (w) w.textContent = d.where;
+        if (wh) wh.textContent = d.when;
+        if (wt) wt.textContent = d.what;
+        if (sc) sc.textContent = d.shortcut;
+      }
+
+      // Check quiz progression
+      if (anatomyQuizStep < ANATOMY_QUIZ.length) {
+        const current = ANATOMY_QUIZ[anatomyQuizStep];
+        const fb = document.getElementById(`anatomy-quiz-feedback`);
+        const promptEl = document.getElementById(`anatomy-quiz-prompt`);
+        const badge = document.getElementById(`badge-anatomy`);
+
+        if (key === current.target) {
+          if (fb) {
+            fb.style.color = `var(--positive)`;
+            fb.textContent = current.okMsg;
+          }
+          anatomyQuizStep++;
+          if (anatomyQuizStep < ANATOMY_QUIZ.length) {
+            if (promptEl) promptEl.innerHTML = ANATOMY_QUIZ[anatomyQuizStep].prompt;
+            if (badge) badge.textContent = `${anatomyQuizStep} / 3 topildi`;
+          } else {
+            if (promptEl) promptEl.innerHTML = `<strong>Barcha 3 ta element aniqlandi!</strong> Endi keyingi bo‘limda Proxy va Intercept’ni amalda sinab ko‘ring.`;
+            markTaskComplete(`task-anatomy`);
+          }
+        } else {
+          if (fb) {
+            fb.style.color = `var(--on-surface-variant)`;
+            fb.textContent = `Bu "${d ? d.title : key}" — savolda so‘ralgan elementni izlab ko‘ring.`;
+          }
+        }
+      }
+    }
+
+    // =============================================================
+    // SECTION 2: PROXY & INTERCEPT SIMULATOR
+    // =============================================================
+    let interceptOn = false;
+    let hasPausedRequest = false;
+    const BASE_PROXY_REQUEST = `POST /api/BasketItems HTTP/1.1\nHost: juiceshop.local\nContent-Type: application/json\nAuthorization: Bearer guest_token_91\n\n{"productId":14,"quantity":1,"price":100}`;
+
+    function toggleInterceptMode() {
+      interceptOn = !interceptOn;
+      const btn = document.getElementById(`btn-toggle-intercept`);
+      const stateTag = document.getElementById(`proxy-sim-state`);
+      const note = document.getElementById(`proxy-helper-note`);
+
+      if (btn) {
+        btn.textContent = interceptOn ? `Intercept is on` : `Intercept is off`;
+        btn.className = interceptOn ? `btn btn--primary btn--compact` : `btn btn--secondary btn--compact`;
+      }
+      if (stateTag) {
+        stateTag.textContent = interceptOn ? `Holat: Intercept YOQILGAN` : `Holat: Intercept o‘chiq`;
+        stateTag.className = interceptOn ? `tag` : `tag tag--neutral`;
+      }
+      if (!interceptOn && hasPausedRequest) {
+        // Auto forward if turned off while paused (just like real Burp)
+        proxyForward();
+      } else if (note) {
+        note.innerHTML = interceptOn
+          ? `Endi brauzerdagi <strong>Savatga qo‘shish ($100)</strong> tugmasini bosing — so‘rov shu yerda to‘xtaydi.`
+          : `<code>Intercept is off</code> holatida so‘rovlar to‘xtamasdan serverga o‘tadi.`;
+      }
+    }
+
+    function triggerBrowserBuy() {
+      const editor = document.getElementById(`proxy-raw-editor`);
+      const fwd = document.getElementById(`btn-proxy-forward`);
+      const drp = document.getElementById(`btn-proxy-drop`);
+      const bRes = document.getElementById(`browser-result`);
+      const stateTag = document.getElementById(`proxy-sim-state`);
+
+      if (!interceptOn) {
+        if (bRes) {
+          bRes.innerHTML = `<span class="tag tag--neutral">200 OK</span> Mahsulot asl narxda ($100) savatga qo‘shildi. Chunki Intercept o‘chiq edi.`;
+        }
+        return;
+      }
+
+      hasPausedRequest = true;
+      if (editor) {
+        editor.value = BASE_PROXY_REQUEST;
+        editor.readOnly = false;
+      }
+      if (fwd) fwd.disabled = false;
+      if (drp) drp.disabled = false;
+      if (bRes) bRes.innerHTML = `<span class="tag tag--warning">KUTILMOQDA…</span> Brauzer Burp’dan <strong>Forward</strong> bosilishini kutmoqda.`;
+      if (stateTag) {
+        stateTag.textContent = `So‘rov ushlab qolindi!`;
+        stateTag.className = `tag tag--warning`;
+      }
+    }
+
+    function proxyForward() {
+      if (!hasPausedRequest) return;
+      const editor = document.getElementById(`proxy-raw-editor`);
+      const fwd = document.getElementById(`btn-proxy-forward`);
+      const drp = document.getElementById(`btn-proxy-drop`);
+      const bRes = document.getElementById(`browser-result`);
+      const fb = document.getElementById(`proxy-mission-feedback`);
+      const rawText = editor ? editor.value : ``;
+
+      hasPausedRequest = false;
+      if (fwd) fwd.disabled = true;
+      if (drp) drp.disabled = true;
+      if (editor) {
+        editor.value = ``;
+        editor.readOnly = true;
+      }
+
+      // Check modified price
+      const match = rawText.match(/"price"\s*:\s*([0-9.]+)/);
+      const sentPrice = match ? parseFloat(match[1]) : 100;
+
+      if (sentPrice > 0 && sentPrice <= 5) {
+        if (bRes) {
+          bRes.innerHTML = `<span class="tag tag--success">200 OK</span> Muvaffaqiyat! Mahsulot <strong>$${sentPrice}</strong> narxda savatga qo‘shildi!`;
+        }
+        if (fb) {
+          fb.style.color = `var(--positive)`;
+          fb.textContent = `Ajoyib! Siz Intercept orqali narxni $${sentPrice} ga tushirib serverga o‘tkazdingiz (Business Logic zaifligi).`;
+        }
+        markTaskComplete(`task-proxy`);
+      } else {
+        if (bRes) {
+          bRes.innerHTML = `<span class="tag tag--neutral">200 OK</span> So‘rov <strong>$${sentPrice}</strong> narx bilan serverga o‘tdi. Topshiriq uchun narxni 1 ga tushirib ko‘ring.`;
+        }
+        if (fb) {
+          fb.style.color = `var(--on-surface-variant)`;
+          fb.textContent = `Narx $${sentPrice} bo‘lib o‘tdi. Qayta urinib "price": 1 qilib Forward bosing.`;
+        }
+      }
+    }
+
+    function proxyDrop() {
+      if (!hasPausedRequest) return;
+      const editor = document.getElementById(`proxy-raw-editor`);
+      const fwd = document.getElementById(`btn-proxy-forward`);
+      const drp = document.getElementById(`btn-proxy-drop`);
+      const bRes = document.getElementById(`browser-result`);
+      hasPausedRequest = false;
+      if (fwd) fwd.disabled = true;
+      if (drp) drp.disabled = true;
+      if (editor) {
+        editor.value = ``;
+        editor.readOnly = true;
+      }
+      if (bRes) {
+        bRes.innerHTML = `<span class="tag tag--error">BEKOR QILINDI (DROP)</span> So‘rov serverga yetib bormadi.`;
+      }
+    }
+
+    // =============================================================
+    // SECTION 3: HTTP HISTORY & INSPECTOR SIMULATOR
+    // =============================================================
+    const HISTORY_ROWS = [
+      {
+        id: 1, host: `juiceshop.local`, method: `GET`, url: `/`, params: false, status: 200, length: 4812, static: false,
+        raw: `GET / HTTP/1.1\nHost: juiceshop.local\nUser-Agent: Mozilla/5.0\n\n---\nHTTP/1.1 200 OK\nContent-Type: text/html\n\n<!doctype html><title>OWASP Juice Shop</title>`,
+        inspector: { query: [], headers: [`Host: juiceshop.local`, `Accept: text/html`], cookies: [] }
+      },
+      {
+        id: 2, host: `juiceshop.local`, method: `GET`, url: `/assets/public/images/logo.png`, params: false, status: 200, length: 24510, static: true,
+        raw: `GET /assets/public/images/logo.png HTTP/1.1\nHost: juiceshop.local\n\n---\nHTTP/1.1 200 OK\nContent-Type: image/png\n[Binary image data]`,
+        inspector: { query: [], headers: [`Host: juiceshop.local`], cookies: [] }
+      },
+      {
+        id: 3, host: `juiceshop.local`, method: `GET`, url: `/assets/styles/main.css`, params: false, status: 200, length: 18940, static: true,
+        raw: `GET /assets/styles/main.css HTTP/1.1\nHost: juiceshop.local\n\n---\nHTTP/1.1 200 OK\nContent-Type: text/css\nbody { margin: 0; }`,
+        inspector: { query: [], headers: [`Host: juiceshop.local`], cookies: [] }
+      },
+      {
+        id: 4, host: `juiceshop.local`, method: `GET`, url: `/rest/products/search?q=apple`, params: true, status: 200, length: 912, static: false,
+        raw: `GET /rest/products/search?q=apple HTTP/1.1\nHost: juiceshop.local\nCookie: language=uz\n\n---\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{"status":"success","data":[{"id":1,"name":"Apple Juice"}]}`,
+        inspector: { query: [`q = apple`], headers: [`Host: juiceshop.local`], cookies: [`language = uz`] }
+      },
+      {
+        id: 5, host: `juiceshop.local`, method: `POST`, url: `/rest/user/login`, params: true, status: 401, length: 148, static: false,
+        raw: `POST /rest/user/login HTTP/1.1\nHost: juiceshop.local\nContent-Type: application/json\n\n{"email":"user@example.com","password":"123"}\n\n---\nHTTP/1.1 401 Unauthorized\n\n{"error":"Invalid email or password."}`,
+        inspector: { query: [`email = user@example.com`, `password = 123 (JSON Body)`], headers: [`Content-Type: application/json`], cookies: [] }
+      },
+      {
+        id: 6, host: `juiceshop.local`, method: `GET`, url: `/rest/admin/config?view=debug`, params: true, status: 403, length: 214, static: false, isTarget: true,
+        raw: `GET /rest/admin/config?view=debug HTTP/1.1\nHost: juiceshop.local\nX-Admin-Hint: YWRtaW4tcGFuZWw=\nCookie: session=guest_09\n\n---\nHTTP/1.1 403 Forbidden\n\n{"error":"Faqat X-Role: admin sarlavhasi bilan ruxsat etiladi"}`,
+        inspector: { query: [`view = debug`], headers: [`X-Admin-Hint: YWRtaW4tcGFuZWw= (Base64 -> "admin-panel")`], cookies: [`session = guest_09`] }
+      },
+      {
+        id: 7, host: `juiceshop.local`, method: `GET`, url: `/api/Feedbacks`, params: false, status: 200, length: 640, static: false,
+        raw: `GET /api/Feedbacks HTTP/1.1\nHost: juiceshop.local\n\n---\nHTTP/1.1 200 OK\n\n{"status":"success","data":[{"comment":"Yaxshi sayt"}]}`,
+        inspector: { query: [], headers: [`Host: juiceshop.local`], cookies: [] }
+      }
+    ];
+
+    let selectedHistoryId = null;
+
+    function renderHistoryTable() {
+      const hideStatic = document.getElementById(`flt-hide-static`)?.checked;
+      const onlyParams = document.getElementById(`flt-only-params`)?.checked;
+      const statusFlt = document.getElementById(`flt-status`)?.value || `all`;
+      const tbody = document.getElementById(`history-tbody`);
+      if (!tbody) return;
+
+      const filtered = HISTORY_ROWS.filter((r) => {
+        if (hideStatic && r.static) return false;
+        if (onlyParams && !r.params) return false;
+        if (statusFlt !== `all` && String(r.status) !== statusFlt) return false;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map((r) => `
+        <tr class="is-clickable ${selectedHistoryId === r.id ? `is-selected` : ``}" onclick="selectHistoryRow(${r.id})">
+          <td class="num-col">${r.id}</td>
+          <td>${r.host}</td>
+          <td><strong>${r.method}</strong></td>
+          <td style="font-family: var(--font-label); font-size: 0.8125rem;">${r.url}</td>
+          <td>${r.params ? `Bor` : `—`}</td>
+          <td class="num-col">${r.status}</td>
+          <td class="num-col">${r.length}</td>
+        </tr>
+      `).join(``);
+    }
+
+    function selectHistoryRow(id) {
+      selectedHistoryId = id;
+      renderHistoryTable();
+      const row = HISTORY_ROWS.find((r) => r.id === id);
+      if (!row) return;
+
+      const rawEl = document.getElementById(`history-raw-view`);
+      const labelEl = document.getElementById(`history-selected-label`);
+      const inspEl = document.getElementById(`inspector-body`);
+      const verifyBtn = document.getElementById(`btn-verify-history`);
+
+      if (rawEl) rawEl.textContent = row.raw;
+      if (labelEl) labelEl.textContent = `#${row.id} · ${row.method} ${row.url}`;
+      if (verifyBtn) verifyBtn.disabled = !row.isTarget;
+
+      if (inspEl) {
+        inspEl.innerHTML = `
+          <div>
+            <span class="mono-label">QUERY / BODY PARAMETERS (${row.inspector.query.length})</span>
+            ${row.inspector.query.length ? row.inspector.query.map((q) => `<div style="font-family: var(--font-label); padding: var(--space-xs) 0; border-bottom: var(--rule);">${q}</div>`).join(``) : `<div style="color: var(--on-surface-variant);">Parametr yo‘q</div>`}
+          </div>
+          <div>
+            <span class="mono-label">REQUEST HEADERS (${row.inspector.headers.length})</span>
+            ${row.inspector.headers.map((h) => `<div style="font-family: var(--font-label); padding: var(--space-xs) 0; border-bottom: var(--rule);">${h}</div>`).join(``)}
+          </div>
+          <div>
+            <span class="mono-label">REQUEST COOKIES (${row.inspector.cookies.length})</span>
+            ${row.inspector.cookies.length ? row.inspector.cookies.map((c) => `<div style="font-family: var(--font-label); padding: var(--space-xs) 0;">${c}</div>`).join(``) : `<div style="color: var(--on-surface-variant);">Cookie yo‘q</div>`}
+          </div>
+        `;
+      }
+    }
+
+    function verifyHistoryMission() {
+      const row = HISTORY_ROWS.find((r) => r.id === selectedHistoryId);
+      const fb = document.getElementById(`history-mission-feedback`);
+      if (row && row.isTarget) {
+        if (fb) {
+          fb.style.color = `var(--positive)`;
+          fb.textContent = `Topildi! Inspector X-Admin-Hint qiymatini avtomatik "admin-panel" deb ochib berdi.`;
+        }
+        markTaskComplete(`task-history`);
+      }
+    }
+
+    // =============================================================
+    // SECTION 4: REPEATER (CTRL+R) SIMULATOR
+    // =============================================================
+    const REPEATER_LABS = {
+      idor: {
+        title: `4A-TOPSHIRIQ · IDOR (RUXSATSIZ PROFILNI KO‘RISH)`,
+        desc: `So‘rovda <code>id=104</code> oddiy foydalanuvchi profilini ochmoqda. Parametrni <code>id=1</code> (Administrator ID) ga o‘zgartirib <strong>Send</strong> tugmasini bosing.`,
+        hint: `Request oynasidagi <code>GET /api/users/profile?id=104</code> qatorida <code>104</code> o‘rniga <code>1</code> yozing va Send bosing.`,
+        initialReq: `GET /api/users/profile?id=104 HTTP/1.1\nHost: lab.example.com\nCookie: session=usr_104_valid\nAccept: application/json`,
+        chips: [
+          { label: `id=104 (Asl)`, patch: `id=104` },
+          { label: `id=105 (Boshqa user)`, patch: `id=105` },
+          { label: `id=1 (Admin sinovi)`, patch: `id=1` }
+        ]
+      },
+      sqli: {
+        title: `4B-TOPSHIRIQ · SQL INJECTION TESTI`,
+        desc: `Avval <code>q=olma</code> o‘rniga bitta tirnoq (<code>q='</code>) qo‘yib server xatosini ko‘ring, so‘ng <code>q=' OR 1=1--</code> payloadi bilan yashirin mahsulotlarni chiqaring!`,
+        hint: `Birinchi qatorni <code>GET /rest/products/search?q=' OR 1=1-- HTTP/1.1</code> ko‘rinishiga keltirib Send bosing.`,
+        initialReq: `GET /rest/products/search?q=olma HTTP/1.1\nHost: juiceshop.local\nAccept: application/json`,
+        chips: [
+          { label: `q=olma (Oddiy)`, patch: `q=olma` },
+          { label: `q=' (Xatoni tekshirish)`, patch: `q='` },
+          { label: `q=' OR 1=1-- (Exploit)`, patch: `q=' OR 1=1--` }
+        ]
+      }
+    };
+
+    let currentRepLab = `idor`;
+    let repViewMode = `pretty`;
+    let repHistory = [];
+    let repHistIndex = -1;
+
+    function switchRepeaterLab(labKey) {
+      currentRepLab = labKey;
+      document.getElementById(`rep-tab-idor`)?.classList.toggle(`is-active`, labKey === `idor`);
+      document.getElementById(`rep-tab-sqli`)?.classList.toggle(`is-active`, labKey === `sqli`);
+      resetRepeaterLab();
+    }
+
+    function resetRepeaterLab() {
+      const lab = REPEATER_LABS[currentRepLab];
+      const ed = document.getElementById(`rep-request-editor`);
+      const resView = document.getElementById(`rep-response-view`);
+      const st = document.getElementById(`rep-res-status`);
+      const len = document.getElementById(`rep-res-length`);
+      const cnt = document.getElementById(`rep-req-counter`);
+      const mTitle = document.getElementById(`rep-mission-title`);
+      const mDesc = document.getElementById(`rep-mission-desc`);
+      const mHint = document.getElementById(`hint-repeater`);
+      const chipsEl = document.getElementById(`rep-quick-chips`);
+      const fb = document.getElementById(`rep-mission-feedback`);
+
+      repHistory = [];
+      repHistIndex = -1;
+      updateRepHistoryBtns();
+
+      if (ed) ed.value = lab.initialReq;
+      if (resView) resView.textContent = `Chap tarafdagi so‘rovni tekshirib "Send" tugmasini bosing…`;
+      if (st) { st.textContent = `Kutilmoqda`; st.className = `tag tag--neutral`; }
+      if (len) len.textContent = `0 bytes`;
+      if (cnt) cnt.textContent = `Yuborishlar: 0`;
+      if (mTitle) mTitle.textContent = lab.title;
+      if (mDesc) mDesc.innerHTML = lab.desc;
+      if (mHint) mHint.innerHTML = lab.hint;
+      if (fb) fb.textContent = ``;
+
+      if (chipsEl) {
+        chipsEl.innerHTML = lab.chips.map((c, idx) =>
+          `<button type="button" class="btn btn--ghost btn--compact" onclick="applyRepeaterChip(${idx})">${c.label}</button>`
+        ).join(``);
+      }
+    }
+
+    function applyRepeaterChip(idx) {
+      const lab = REPEATER_LABS[currentRepLab];
+      const chip = lab.chips[idx];
+      const ed = document.getElementById(`rep-request-editor`);
+      if (!ed || !chip) return;
+      if (currentRepLab === `idor`) {
+        ed.value = ed.value.replace(/id=[^\s]+/, chip.patch);
+      } else {
+        ed.value = ed.value.replace(/q=.*?(?=\sHTTP\/)/, chip.patch);
+      }
+    }
+
+    function setRepeaterView(mode) {
+      repViewMode = mode;
+      if (repHistIndex >= 0 && repHistory[repHistIndex]) {
+        renderRepResponse(repHistory[repHistIndex]);
+      }
+    }
+
+    function sendRepeaterRequest() {
+      const ed = document.getElementById(`rep-request-editor`);
+      if (!ed) return;
+      const req = ed.value;
+      let resObj;
+
+      if (currentRepLab === `idor`) {
+        const m = req.match(/id=([^\s&]+)/);
+        const idVal = m ? m[1] : `104`;
+        if (idVal === `1` || idVal.toLowerCase() === `admin`) {
+          resObj = {
+            status: `200 OK`, statusCls: `tag tag--success`,
+            headers: `HTTP/1.1 200 OK\nContent-Type: application/json`,
+            bodyObj: { id: 1, username: `administrator`, role: `SUPER_ADMIN`, apiKey: `KEY_IDOR_9921`, note: `Administrator profili ochildi` },
+            solved: `task-repeater-idor`,
+            msg: `Muvaffaqiyat! IDOR zaifligi tasdiqlandi: id=1 orqali Administrator kaliti olindi!`
+          };
+        } else if (idVal === `105`) {
+          resObj = {
+            status: `200 OK`, statusCls: `tag tag--neutral`,
+            headers: `HTTP/1.1 200 OK\nContent-Type: application/json`,
+            bodyObj: { id: 105, username: `nodira_k`, role: `customer`, email: `nodira@example.com` },
+            msg: `Boshqa oddiy foydalanuvchi ochildi. Endi Administrator (id=1) ni sinab ko‘ring!`
+          };
+        } else if (idVal === `104`) {
+          resObj = {
+            status: `200 OK`, statusCls: `tag tag--neutral`,
+            headers: `HTTP/1.1 200 OK\nContent-Type: application/json`,
+            bodyObj: { id: 104, username: `dilshod_u`, role: `customer`, email: `dilshod@example.com` },
+            msg: `Bu sizning o‘zingizning profilingiz. id parametrini o‘zgartiring.`
+          };
+        } else {
+          resObj = {
+            status: `404 Not Found`, statusCls: `tag tag--error`,
+            headers: `HTTP/1.1 404 Not Found\nContent-Type: application/json`,
+            bodyObj: { error: `Foydalanuvchi topilmadi` },
+            msg: `Bunday ID mavjud emas. id=1 ni sinab ko‘ring.`
+          };
+        }
+      } else {
+        const m = req.match(/q=(.*?)(?=\sHTTP\/|\n)/);
+        const qVal = m ? decodeURIComponent(m[1]) : `olma`;
+        if (qVal.includes(`OR 1=1`) || qVal.toLowerCase().includes(`or 1=1`)) {
+          resObj = {
+            status: `200 OK`, statusCls: `tag tag--success`,
+            headers: `HTTP/1.1 200 OK\nContent-Type: application/json`,
+            bodyObj: {
+              status: `success`,
+              count: 4,
+              data: [
+                { id: 1, name: `Olma sharbati` },
+                { id: 2, name: `Apelsin sharbati` },
+                { id: 99, name: `MAXFIY ADMIN MAHSULOTI`, secretFlag: `SQLI_BYPASS_OK` }
+              ]
+            },
+            solved: `task-repeater-sqli`,
+            msg: `Ajoyib! SQL Injection muvaffaqiyatli ishladi va yashirin mahsulot chiqdi!`
+          };
+        } else if (qVal.includes(`'`)) {
+          resObj = {
+            status: `500 Internal Server Error`, statusCls: `tag tag--error`,
+            headers: `HTTP/1.1 500 Internal Server Error\nContent-Type: application/json`,
+            bodyObj: { error: `SQLITE_ERROR: near "'": syntax error — SELECT * FROM Products WHERE name LIKE '%'%` },
+            msg: `Zo‘r diagnostika! 500 SQL xatosi bu yerda SQL Injection borligini isbotladi. Endi ' OR 1=1-- bilan barcha qatorlarni chiqaring.`
+          };
+        } else {
+          resObj = {
+            status: `200 OK`, statusCls: `tag tag--neutral`,
+            headers: `HTTP/1.1 200 OK\nContent-Type: application/json`,
+            bodyObj: { status: `success`, count: 1, data: [{ id: 1, name: `Olma sharbati` }] },
+            msg: `Oddiy qidiruv natijasi. Zaiflikni tekshirish uchun q=' yozib Send bosing.`
+          };
+        }
+      }
+
+      const entry = { req, ...resObj };
+      repHistory.push(entry);
+      repHistIndex = repHistory.length - 1;
+      updateRepHistoryBtns();
+      renderRepResponse(entry);
+
+      const fb = document.getElementById(`rep-mission-feedback`);
+      if (fb) {
+        fb.style.color = entry.solved ? `var(--positive)` : `var(--on-surface-variant)`;
+        fb.textContent = entry.msg;
+      }
+      if (entry.solved) markTaskComplete(entry.solved);
+    }
+
+    function renderRepResponse(entry) {
+      const resView = document.getElementById(`rep-response-view`);
+      const st = document.getElementById(`rep-res-status`);
+      const len = document.getElementById(`rep-res-length`);
+      const cnt = document.getElementById(`rep-req-counter`);
+
+      const prettyBody = JSON.stringify(entry.bodyObj, null, 2);
+      const rawBody = JSON.stringify(entry.bodyObj);
+      const fullText = repViewMode === `pretty`
+        ? `${entry.headers}\n\n${prettyBody}`
+        : `${entry.headers}\n\n${rawBody}`;
+
+      if (resView) resView.textContent = fullText;
+      if (st) { st.textContent = entry.status; st.className = entry.statusCls; }
+      if (len) len.textContent = `${fullText.length} bytes`;
+      if (cnt) cnt.textContent = `Yuborishlar: ${repHistory.length}`;
+    }
+
+    function repeaterStepHistory(delta) {
+      const next = repHistIndex + delta;
+      if (next < 0 || next >= repHistory.length) return;
+      repHistIndex = next;
+      const entry = repHistory[repHistIndex];
+      const ed = document.getElementById(`rep-request-editor`);
+      if (ed) ed.value = entry.req;
+      renderRepResponse(entry);
+      updateRepHistoryBtns();
+    }
+
+    function updateRepHistoryBtns() {
+      const b = document.getElementById(`rep-btn-back`);
+      const f = document.getElementById(`rep-btn-fwd`);
+      if (b) b.disabled = repHistIndex <= 0;
+      if (f) f.disabled = repHistIndex < 0 || repHistIndex >= repHistory.length - 1;
+    }
+
+    // =============================================================
+    // SECTION 5: INTRUDER (CTRL+I) SIMULATOR
+    // =============================================================
+    const INTRUDER_DEFAULT_REQ = `POST /api/2fa/verify HTTP/1.1\nHost: lab.example.com\nContent-Type: application/x-www-form-urlencoded\n\nemail=§aziz@example.com§&otp=§0000§`;
+    const INTRUDER_PAYLOADS = {
+      otp: [`1024`, `2048`, `3190`, `4829`, `5512`, `6001`, `7740`, `8192`, `9005`, `9999`],
+      pins: [`0000`, `1111`, `1234`, `2580`, `4829`, `7777`, `8888`, `9999`]
+    };
+    const ATTACK_DESC = {
+      sniper: `<strong>Sniper:</strong> Tanlangan bitta <code>§pozitsiya§</code> ichiga payload ro‘yxatidagi har bir qiymatni navbatma-navbat qo‘yib yuboradi.`,
+      battering: `<strong>Battering ram:</strong> Barcha <code>§...§</code> markerlariga bir vaqtda aynan bir xil qiymatni qo‘yadi.`,
+      pitchfork: `<strong>Pitchfork:</strong> Har bir pozitsiya uchun alohida ro‘yxatni parallel juftlikda yuboradi.`,
+      cluster: `<strong>Cluster bomb:</strong> Barcha ro‘yxatlarning har bir kombinatsiyasini sinab chiqadi (masalan, login + parol).`
+    };
+    let intruderResults = [];
+    let intruderSortAsc = false;
+
+    function initIntruder() {
+      const ed = document.getElementById(`intruder-pos-editor`);
+      if (ed) ed.value = INTRUDER_DEFAULT_REQ;
+      updatePayloadList();
+    }
+
+    function updateAttackTypeHint() {
+      const sel = document.getElementById(`intruder-attack-type`)?.value || `sniper`;
+      const desc = document.getElementById(`intruder-type-desc`);
+      if (desc) desc.innerHTML = ATTACK_DESC[sel] || ``;
+    }
+
+    function intruderClearMarkers() {
+      const ed = document.getElementById(`intruder-pos-editor`);
+      if (!ed) return;
+      ed.value = ed.value.replace(/§/g, ``);
+    }
+
+    function intruderMarkOtp() {
+      const ed = document.getElementById(`intruder-pos-editor`);
+      if (!ed) return;
+      let val = ed.value.replace(/§/g, ``);
+      val = val.replace(/otp=([^\s&]+)/, `otp=§$1§`);
+      ed.value = val;
+    }
+
+    function updatePayloadList() {
+      const key = document.getElementById(`intruder-payload-preset`)?.value || `otp`;
+      const list = INTRUDER_PAYLOADS[key] || [];
+      const prev = document.getElementById(`intruder-payload-preview`);
+      const cnt = document.getElementById(`intruder-payload-count`);
+      if (prev) prev.textContent = list.join(`\n`);
+      if (cnt) cnt.textContent = `${list.length} ta payload`;
+    }
+
+    function runIntruderAttack() {
+      const ed = document.getElementById(`intruder-pos-editor`);
+      const preset = document.getElementById(`intruder-payload-preset`)?.value || `otp`;
+      const atkType = document.getElementById(`intruder-attack-type`)?.value || `sniper`;
+      const statusBadge = document.getElementById(`intruder-run-status`);
+      const fb = document.getElementById(`intruder-mission-feedback`);
+      if (!ed) return;
+
+      const markers = (ed.value.match(/§[^§]*§/g) || []);
+      if (markers.length === 0) {
+        if (fb) {
+          fb.style.color = `var(--error)`;
+          fb.textContent = `Xato: Hech qanday §pozitsiya§ belgilanmagan! Avval "otp ga Add §" tugmasini bosing.`;
+        }
+        return;
+      }
+
+      if (ed.value.includes(`§aziz@example.com§`)) {
+        if (fb) {
+          fb.style.color = `var(--warning)`;
+          fb.textContent = `Diqqat: email maydonida ham § belgisi qolib ketdi! Avval "Clear §", keyin faqat "otp ga Add §" bosing.`;
+        }
+        return;
+      }
+
+      if (atkType !== `sniper`) {
+        if (fb) {
+          fb.style.color = `var(--warning)`;
+          fb.textContent = `Bitta parametr uchun "Sniper" hujum turini tanlash tavsiya etiladi.`;
+        }
+      } else if (fb) {
+        fb.textContent = `Hujum bajarildi — endi jadvaldan farq qiluvchi qatorni topib ustiga bosing!`;
+        fb.style.color = `var(--on-surface-variant)`;
+      }
+
+      const list = INTRUDER_PAYLOADS[preset] || [];
+      intruderResults = list.map((p, i) => {
+        const isHit = p === `4829`;
+        return {
+          reqNum: i + 1,
+          payload: p,
+          status: isHit ? 200 : 401,
+          length: isHit ? 418 : 162,
+          note: isHit ? `OK — OTP tasdiqlandi! (Tafovut bor)` : `Noto‘g‘ri kod`
+        };
+      });
+
+      if (statusBadge) {
+        statusBadge.textContent = `Tugallandi: ${intruderResults.length} ta so‘rov`;
+        statusBadge.className = `tag tag--success`;
+      }
+      renderIntruderTable();
+    }
+
+    function renderIntruderTable() {
+      const tbody = document.getElementById(`intruder-results-tbody`);
+      if (!tbody) return;
+      tbody.innerHTML = intruderResults.map((r) => `
+        <tr class="is-clickable ${r.status === 200 ? `is-selected` : ``}" onclick="selectIntruderRow('${r.payload}', ${r.status})">
+          <td class="num-col">${r.reqNum}</td>
+          <td style="font-family: var(--font-label); font-weight: 600;">${r.payload}</td>
+          <td>${r.status}</td>
+          <td class="num-col">${r.length}</td>
+          <td>${r.note}</td>
+        </tr>
+      `).join(``);
+    }
+
+    function sortIntruderResults(field) {
+      if (!intruderResults.length) return;
+      intruderSortAsc = !intruderSortAsc;
+      intruderResults.sort((a, b) => intruderSortAsc ? a[field] - b[field] : b[field] - a[field]);
+      renderIntruderTable();
+    }
+
+    function selectIntruderRow(payload, status) {
+      const fb = document.getElementById(`intruder-mission-feedback`);
+      if (status === 200 && payload === `4829`) {
+        if (fb) {
+          fb.style.color = `var(--positive)`;
+          fb.textContent = `To‘g‘ri! Payload 4829 boshqalardan Status 200 va Length 418 bilan ajralib turibdi.`;
+        }
+        markTaskComplete(`task-intruder`);
+      } else {
+        if (fb) {
+          fb.style.color = `var(--on-surface-variant)`;
+          fb.textContent = `${payload} (Status ${status}) — bu xato javob. Length yoki Status ustunini bosib saralang.`;
+        }
+      }
+    }
+
+    // =============================================================
+    // SECTION 6: DECODER & COMPARER
+    // =============================================================
+    function loadDecoderPuzzle() {
+      const inp = document.getElementById(`decoder-input`);
+      const out = document.getElementById(`decoder-output`);
+      if (inp) inp.value = `JTJGYWRtaW4lMkZzZWNyZXRfcGFuZWwlM0ZrZXklM0RCVVJQMjAyNg==`;
+      if (out) out.textContent = `Endi ketma-ket "Base64 Decode" va "URL Decode" tugmalarini bosing.`;
+    }
+
+    function applyDecoder(op) {
+      const inp = document.getElementById(`decoder-input`);
+      const out = document.getElementById(`decoder-output`);
+      const lbl = document.getElementById(`decoder-step-label`);
+      const fb = document.getElementById(`decoder-mission-feedback`);
+      if (!inp || !out) return;
+
+      let text = inp.value.trim();
+      let res = ``;
+      try {
+        if (op === `b64d`) {
+          res = atob(text);
+          if (lbl) lbl.textContent = `Base64 Decoded`;
+        } else if (op === `b64e`) {
+          res = btoa(text);
+          if (lbl) lbl.textContent = `Base64 Encoded`;
+        } else if (op === `urld`) {
+          res = decodeURIComponent(text);
+          if (lbl) lbl.textContent = `URL Decoded`;
+        } else if (op === `urle`) {
+          res = encodeURIComponent(text);
+          if (lbl) lbl.textContent = `URL Encoded`;
+        } else if (op === `hexe`) {
+          res = Array.from(text).map((c) => c.charCodeAt(0).toString(16).padStart(2, `0`)).join(` `);
+          if (lbl) lbl.textContent = `Hex Encoded`;
+        }
+        out.textContent = res;
+        // Feed forward into input for seamless multi-layer decoding just like Burp Decoder's stacked boxes!
+        inp.value = res;
+
+        if (res.includes(`BURP2026`) && res.includes(`/admin/secret_panel`)) {
+          if (fb) {
+            fb.style.color = `var(--positive)`;
+            fb.textContent = `Muvaffaqiyat! Yashirin manzil va kalit (BURP2026) ikki qatlamdan ochildi.`;
+          }
+          markTaskComplete(`task-decoder`);
+        }
+      } catch (e) {
+        out.textContent = `Dekodlash xatosi: matn tanlangan formatga mos emas.`;
+        if (lbl) lbl.textContent = `Xato`;
+      }
+    }
+
+    const COMP_LEFT = [
+      `HTTP/1.1 200 OK`,
+      `Content-Type: text/html`,
+      `Server: Express`,
+      ``,
+      `<html>`,
+      `<body>`,
+      `  <h1>Profil</h1>`,
+      `  <p>Holat: faol</p>`,
+      `</body>`,
+      `</html>`
+    ];
+    const COMP_RIGHT = [
+      `HTTP/1.1 200 OK`,
+      `Content-Type: text/html`,
+      `Server: Express`,
+      `X-Debug-Key: CMP_994`,
+      `<html>`,
+      `<body>`,
+      `  <h1>Profil</h1>`,
+      `  <p>Holat: faol</p>`,
+      `</body>`,
+      `</html>`
+    ];
+
+    function initComparer() {
+      const l = document.getElementById(`comparer-left`);
+      const r = document.getElementById(`comparer-right`);
+      if (l) l.textContent = COMP_LEFT.join(`\n`);
+      if (r) r.textContent = COMP_RIGHT.join(`\n`);
+    }
+
+    function runComparer(mode) {
+      const out = document.getElementById(`comparer-diff-output`);
+      const tag = document.getElementById(`comparer-mode-tag`);
+      if (!out) return;
+      if (tag) {
+        tag.textContent = mode === `words` ? `Words rejimi: 1 ta farq` : `Bytes rejimi: 29 bayt farq`;
+        tag.className = `tag`;
+      }
+      out.innerHTML = COMP_RIGHT.map((line, idx) => {
+        if (line === `X-Debug-Key: CMP_994`) {
+          return `<div class="diff-line diff-line--added">+ [QO‘SHILGAN] ${line}</div>`;
+        }
+        return `<div class="diff-line">${line || ` `}</div>`;
+      }).join(``);
+    }
+
+    function verifyComparerAnswer() {
+      const inp = document.getElementById(`comparer-answer-input`);
+      const fb = document.getElementById(`comparer-mission-feedback`);
+      if (!inp || !fb) return;
+      const val = inp.value.trim().toUpperCase();
+      if (val === `CMP_994` || val === `X-DEBUG-KEY: CMP_994`) {
+        fb.style.color = `var(--positive)`;
+        fb.textContent = `To‘g‘ri! Comparer ko‘zga tashlanmaydigan 1 qatorlik header farqini darhol ko‘rsatib berdi.`;
+        markTaskComplete(`task-comparer`);
+      } else {
+        fb.style.color = `var(--error)`;
+        fb.textContent = `Noto‘g‘ri. Yuqoridagi "Words bilan solishtirish" tugmasini bosib yashil ajratilgan kodni kiriting.`;
+      }
+    }
+
+    // =============================================================
+    // SECTION 7: FINAL 5-STAGE LAB MISSION
+    // =============================================================
+    function initFinalChallenge() {
+      const ws = document.getElementById(`final-workspace`);
+      const titleEl = document.getElementById(`final-stage-title`);
+      const badgeEl = document.getElementById(`final-stage-badge`);
+      const hintEl = document.getElementById(`hint-final`);
+      const fb = document.getElementById(`final-feedback`);
+      if (!ws) return;
+
+      const stage = appState.finalStage || 1;
+      for (let i = 1; i <= 5; i++) {
+        const box = document.getElementById(`fstep-${i}`);
+        if (box) {
+          box.style.borderBottom = i === stage ? `var(--indicator)` : `1px solid var(--outline-variant)`;
+          box.style.background = i < stage || appState.completedTasks.includes(`task-final`) ? `var(--positive-container)` : `var(--background)`;
+        }
+      }
+      if (fb) fb.textContent = ``;
+
+      if (appState.completedTasks.includes(`task-final`)) {
+        if (titleEl) titleEl.textContent = `Tabriklaymiz! Barcha 5 bosqich muvaffaqiyatli yakunlandi`;
+        if (badgeEl) { badgeEl.textContent = `5 / 5 Tugallandi`; badgeEl.className = `tag tag--success`; }
+        if (hintEl) hintEl.textContent = `Siz endi haqiqiy Burp Suite laboratoriyalarini mustaqil yechishga tayyorsiz.`;
+        ws.innerHTML = `
+          <div class="notice notice--success">
+            <span class="notice-title">LABORATORIYA BAYROG‘I QO‘LGA KIRITILDI: LAB{BURP_NOLDAN_USTAGA}</span>
+            <p style="margin: 0;">Siz Proxy (HTTP History) → Decoder → Repeater (Ctrl+R) → Intruder (Ctrl+I) → Comparer to‘liq zanjirini amalda bajardingiz.</p>
+          </div>
+          <div>
+            <button type="button" class="btn btn--secondary btn--compact" onclick="restartFinalChallenge()">Missiyani qayta mashq qilish</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (badgeEl) { badgeEl.textContent = `${stage} / 5 bosqich`; badgeEl.className = `tag`; }
+
+      if (stage === 1) {
+        if (titleEl) titleEl.textContent = `1-bosqich: HTTP History’dan so‘rovni topish va Repeater’ga yuborish (Ctrl+R)`;
+        if (hintEl) hintEl.textContent = `200 OK emas, 403 qaytargan /api/v2/export qatorini tanlab "Ctrl+R: Repeater’ga yuborish" tugmasini bosing.`;
+        ws.innerHTML = `
+          <p style="margin: 0;">Brauzerda saytni aylanib chiqdingiz. Quyidagi <code>HTTP history</code> jadvalidan yashirin eksport endpointini topib Repeater’ga yuboring:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Method</th><th>URL</th><th class="num-col">Status</th><th>Harakat</th></tr></thead>
+              <tbody>
+                <tr><td>GET</td><td style="font-family:var(--font-label);">/assets/app.js</td><td class="num-col">200</td><td><button type="button" class="btn btn--ghost btn--compact" onclick="finalStage1Pick(false)">Send to Repeater</button></td></tr>
+                <tr><td>GET</td><td style="font-family:var(--font-label);">/api/v2/export</td><td class="num-col">403</td><td><button type="button" class="btn btn--primary btn--compact" onclick="finalStage1Pick(true)">Ctrl+R: Send to Repeater</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (stage === 2) {
+        if (titleEl) titleEl.textContent = `2-bosqich: Inspector / Decoder orqali Base64 tokenni o‘qish va almashtirish`;
+        if (hintEl) hintEl.textContent = `"role=admin" so‘zining Base64 ko‘rinishi: cm9sZT1hZG1pbg==`;
+        ws.innerHTML = `
+          <p style="margin: 0;">So‘rov ichida <code>X-Session-Role: cm9sZT1ndWVzdA==</code> headeri bor. Decoder’da bu <code>role=guest</code> ekanini aniqladingiz. Endi <code>role=admin</code> ni Base64 ga o‘giring:</p>
+          <div class="controls-row">
+            <div class="field-group" style="flex:1; min-width: 220px;">
+              <label class="field-label" for="final-b64-input">Matnni Base64 ga aylantirish</label>
+              <input type="text" id="final-b64-input" class="input-ctrl" value="role=admin">
+            </div>
+            <button type="button" class="btn btn--primary btn--compact" onclick="finalStage2Encode()">Base64 Encode va Davom etish</button>
+          </div>
+        `;
+      } else if (stage === 3) {
+        if (titleEl) titleEl.textContent = `3-bosqich: Repeater’da header’ni almashtirib Send bosish`;
+        if (hintEl) hintEl.textContent = `X-Session-Role qatoridagi cm9sZT1ndWVzdA== ni cm9sZT1hZG1pbg== ga almashtirib Send bosing.`;
+        ws.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="final-rep-req">Repeater Request</label>
+            <textarea id="final-rep-req" class="textarea-ctrl" style="min-height: 120px;">GET /api/v2/export HTTP/1.1\nHost: vault.example.com\nX-Session-Role: cm9sZT1ndWVzdA==</textarea>
+          </div>
+          <div class="controls-row">
+            <button type="button" class="btn btn--primary btn--compact" onclick="finalStage3Send()">Send (Yuborish)</button>
+            <button type="button" class="btn btn--ghost btn--compact" onclick="fillFinalAdminToken()">Admin tokenni qo‘yish</button>
+          </div>
+        `;
+      } else if (stage === 4) {
+        if (titleEl) titleEl.textContent = `4-bosqich: Intruder orqali topilgan /api/v2/vault?pin=§0000§ ni ochish`;
+        if (hintEl) hintEl.textContent = `Start attack bosing va Status 200 (Length 390) bergan PIN kodni tanlang.`;
+        ws.innerHTML = `
+          <p style="margin: 0;">Repeater sizga yashirin <code>/api/v2/vault?pin=§0000§</code> manzilini qaytardi! Endi Intruder hujumini ishga tushiring:</p>
+          <div><button type="button" class="btn btn--primary btn--compact" onclick="finalStage4Attack()">Start attack</button></div>
+          <div id="final-intruder-out"></div>
+        `;
+      } else if (stage === 5) {
+        if (titleEl) titleEl.textContent = `5-bosqich: Yakuniy bayroqni Comparer’dan tasdiqlash`;
+        if (hintEl) hintEl.textContent = `Pastdagi maydonga LAB{BURP_NOLDAN_USTAGA} deb yozib tasdiqlang.`;
+        ws.innerHTML = `
+          <p style="margin: 0;">PIN <code>7391</code> orqali olingan javobda <code>LAB{BURP_NOLDAN_USTAGA}</code> bayrog‘i topildi! Akademiyani yakunlash uchun bayroqni kiriting:</p>
+          <div class="controls-row">
+            <div class="field-group" style="flex:1; min-width: 220px;">
+              <label class="field-label" for="final-flag-input">Laboratoriya bayrog‘i</label>
+              <input type="text" id="final-flag-input" class="input-ctrl" placeholder="LAB{...}">
+            </div>
+            <button type="button" class="btn btn--primary btn--compact" onclick="finalStage5Verify()">Yakunlash</button>
+          </div>
+        `;
+      }
+    }
+
+    function finalStage1Pick(ok) {
+      const fb = document.getElementById(`final-feedback`);
+      if (ok) {
+        appState.finalStage = 2;
+        saveProgress();
+        initFinalChallenge();
+      } else if (fb) {
+        fb.style.color = `var(--error)`;
+        fb.textContent = `/assets/app.js oddiy JS fayl. 403 Forbidden qaytargan /api/v2/export ni tanlang.`;
+      }
+    }
+
+    function finalStage2Encode() {
+      const inp = document.getElementById(`final-b64-input`);
+      const fb = document.getElementById(`final-feedback`);
+      if (!inp) return;
+      if (inp.value.trim() === `role=admin`) {
+        appState.finalStage = 3;
+        saveProgress();
+        initFinalChallenge();
+      } else if (fb) {
+        fb.style.color = `var(--error)`;
+        fb.textContent = `Qiymat "role=admin" bo‘lishi kerak.`;
+      }
+    }
+
+    function fillFinalAdminToken() {
+      const ed = document.getElementById(`final-rep-req`);
+      if (ed) {
+        ed.value = `GET /api/v2/export HTTP/1.1\nHost: vault.example.com\nX-Session-Role: cm9sZT1hZG1pbg==`;
+      }
+    }
+
+    function finalStage3Send() {
+      const ed = document.getElementById(`final-rep-req`);
+      const fb = document.getElementById(`final-feedback`);
+      if (!ed) return;
+      if (ed.value.includes(`cm9sZT1hZG1pbg==`)) {
+        appState.finalStage = 4;
+        saveProgress();
+        initFinalChallenge();
+      } else if (fb) {
+        fb.style.color = `var(--error)`;
+        fb.textContent = `403 Forbidden qaytdi! Header qiymatini cm9sZT1hZG1pbg== ga o‘zgartiring.`;
+      }
+    }
+
+    function finalStage4Attack() {
+      const out = document.getElementById(`final-intruder-out`);
+      if (!out) return;
+      out.innerHTML = `
+        <div class="table-wrap" style="margin-top: var(--space-sm);">
+          <table>
+            <thead><tr><th>Payload (PIN)</th><th>Status</th><th class="num-col">Length</th><th>Amal</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--font-label);">1111</td><td>401</td><td class="num-col">140</td><td>Rad etildi</td></tr>
+              <tr class="is-selected"><td style="font-family:var(--font-label);"><strong>7391</strong></td><td><strong>200</strong></td><td class="num-col"><strong>390</strong></td><td><button type="button" class="btn btn--primary btn--compact" onclick="finalStage4SelectWin()">G‘olibni tanlash</button></td></tr>
+              <tr><td style="font-family:var(--font-label);">9999</td><td>401</td><td class="num-col">140</td><td>Rad etildi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function finalStage4SelectWin() {
+      appState.finalStage = 5;
+      saveProgress();
+      initFinalChallenge();
+    }
+
+    function finalStage5Verify() {
+      const inp = document.getElementById(`final-flag-input`);
+      const fb = document.getElementById(`final-feedback`);
+      if (!inp) return;
+      if (inp.value.trim() === `LAB{BURP_NOLDAN_USTAGA}`) {
+        markTaskComplete(`task-final`);
+        initFinalChallenge();
+      } else if (fb) {
+        fb.style.color = `var(--error)`;
+        fb.textContent = `Bayroq noto‘g‘ri. LAB{BURP_NOLDAN_USTAGA} ko‘rinishida kiriting.`;
+      }
+    }
+
+    function restartFinalChallenge() {
+      appState.finalStage = 1;
+      appState.completedTasks = appState.completedTasks.filter((id) => id !== `task-final`);
+      saveProgress();
+      initFinalChallenge();
+    }
+
+    // =============================================================
+    // INITIALIZATION
+    // =============================================================
+    async function initAcademy() {
+      renderHistoryTable();
+      resetRepeaterLab();
+      initIntruder();
+      initComparer();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.completedTasks)) appState.completedTasks = saved.completedTasks;
+            if (typeof saved.finalStage === `number`) appState.finalStage = saved.finalStage;
+          }
+        }
+      } catch (e) {
+        // Fallback to clean initial state
+      }
+
+      initFinalChallenge();
+      updateProgressUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initAcademy);
+  </script>
+</body>
+</html>
